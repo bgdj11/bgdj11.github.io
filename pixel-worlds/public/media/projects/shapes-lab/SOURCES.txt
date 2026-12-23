@@ -1,0 +1,86 @@
+deformed_star.webp — td1/deformed_star.png
+lagrange_many_points.webp — td2/lagrange_many_points.png
+TD2-hermite.webp — td2/TD2-hermite.png
+TD3-recursion.webp — td3/TD3-recursion.gif
+TD3-Task6.webp — td3/TD3-Task6.png
+heat_bunny.webp — td4/heat_bunny.jpg
+distances.webp — td4/distances.png
+TD5-exo3.webp — td5/TD5-exo3.png
+TD5-exo4.webp — td5/TD5-exo4.png
+flat_camelhead.webp — td6/flat_camelhead.png
+different_parameterizations.webp — td6/different_parameterizations.png
+td7-3-times-a.webp — td7/td7-3-times-a.png
+td7-adaptive_and_non_adaptive.webp — td7/td7-adaptive_and_non_adaptive.png
+initialField.webp — td8/initialField.png
+hodgeDecomp.webp — td8/hodgeDecomp.png
+aligning_angles.webp — td9/aligning_angles.gif
+bunny_singularities.webp — td9/bunny_singularities.png
+cover.webp — td4/distances.png and td7/td7-3-times-a.png
+Source: supplied shapes-lab.md and shapes-lab-assets, TD1–TD9.
+
+Updated portable guide additions (23 December 2026):
+extra-1-generate_project.webp: td1/generate_project.png
+extra-1-run_unit_test.webp: td1/run_unit_test.png
+extra-1-unit_test_fail.webp: td1/unit_test_fail.png
+extra-1-unit_test_good.webp: td1/unit_test_good.png
+extra-1-motion.webp: td1/motion.gif
+extra-2-TD2-start.webp: td2/TD2-start.png
+extra-2-TD2-linear.webp: td2/TD2-linear.png
+extra-2-TD2-lagrange.webp: td2/TD2-lagrange.png
+extra-2-motion.webp: td2/motion.gif
+extra-2-TD2-cubic.webp: td2/TD2-cubic.png
+extra-2-TD2-tangents_cubic.webp: td2/TD2-tangents_cubic.png
+extra-3-TD3-start.webp: td3/TD3-start.PNG
+extra-3-TD3-Task1.webp: td3/TD3-Task1.png
+extra-3-motion.webp: td3/motion.gif
+extra-3-TD3-Task2-animated.webp: td3/TD3-Task2-animated.png
+extra-3-screenshot_000000.webp: td3/screenshot_000000.png
+extra-3-screenshot_000001.webp: td3/screenshot_000001.png
+extra-3-screenshot_000002.webp: td3/screenshot_000002.png
+extra-3-screenshot_000003.webp: td3/screenshot_000003.png
+extra-3-screenshot_000004.webp: td3/screenshot_000004.png
+extra-3-screenshot_000005.webp: td3/screenshot_000005.png
+extra-3-TD3-Task3-subdivision.webp: td3/TD3-Task3-subdivision.png
+extra-3-TD3-subdivBezier.webp: td3/TD3-subdivBezier.png
+extra-3-TD3-Task5.webp: td3/TD3-Task5.png
+extra-3-TD3-task4.webp: td3/TD3-task4.jpg
+extra-3-G.webp: td3/G.png
+extra-3-one_part_s.webp: td3/one_part_s.png
+extra-4-academicallyChallenge.webp: td4/academicallyChallenge.jpg
+extra-4-enableQuantity.webp: td4/enableQuantity.png
+extra-4-normals_bunny.webp: td4/normals_bunny.jpg
+extra-4-torus_curvature.webp: td4/torus_curvature.jpg
+extra-4-gradCalculation.webp: td4/gradCalculation.png
+extra-4-divCalculation.webp: td4/divCalculation.png
+extra-4-thumbnail.webp: td4/thumbnail.jpg
+extra-4-bunnyFlippedGradient.webp: td4/bunnyFlippedGradient.jpg
+extra-4-bunnyDistance.webp: td4/bunnyDistance.jpg
+extra-4-motion.webp: td4/motion.gif
+extra-4-heat_method.webp: td4/heat_method.png
+extra-5-TD5-interface.webp: td5/TD5-interface.png
+extra-5-TD5-exo1.webp: td5/TD5-exo1.png
+extra-5-TD5-exo2.webp: td5/TD5-exo2.png
+extra-6-build_area_matrix.webp: td6/build_area_matrix.png
+extra-7-TD7-interface.webp: td7/TD7-interface.png
+extra-7-TD7-1.webp: td7/TD7-1.png
+extra-7-motion.webp: td7/motion.gif
+extra-7-td7-sphere_generation.webp: td7/td7-sphere_generation.png
+extra-7-TD7-2-0.webp: td7/TD7-2-0.png
+extra-7-TD7-2-1.webp: td7/TD7-2-1.png
+extra-7-TD7-2-2.webp: td7/TD7-2-2.png
+extra-7-TD7-rules.webp: td7/TD7-rules.png
+extra-7-TD7-loop.webp: td7/TD7-loop.png
+extra-7-TD7-Bonus.webp: td7/TD7-Bonus.png
+extra-7-TD7-adaptive.webp: td7/TD7-adaptive.png
+extra-8-gradPotential.webp: td8/gradPotential.png
+extra-8-gradPart.webp: td8/gradPart.png
+extra-8-curlPotential.webp: td8/curlPotential.png
+extra-8-curlField.webp: td8/curlField.png
+extra-8-fieldWithHarmonic.webp: td8/fieldWithHarmonic.png
+extra-8-harmonicField.webp: td8/harmonicField.png
+extra-9-levi_civita_illustration.webp: td9/levi_civita_illustration.png
+extra-9-get_levi_civita_connection.webp: td9/get_levi_civita_connection.png
+extra-9-target_holonomy.webp: td9/target_holonomy.JPG
+extra-9-sample_cell_complex.webp: td9/sample_cell_complex.png
+extra-9-spot_trivial.webp: td9/spot_trivial.png
+extra-9-bunny_trivial.webp: td9/bunny_trivial.png

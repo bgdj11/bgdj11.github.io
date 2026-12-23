@@ -1,30 +1,24 @@
-/* Celadon pixel hardware against a near-black sky. */
 :root {
   color-scheme: dark;
   --color-bg: #07090d;
-  --color-panel: #0d1110;
-  --chapter-panel-opacity: 0.42;
-  --home-panel-opacity: 0.84;
-  --color-panel-raised: #18201c;
-  --color-text: #fff2df;
-  --color-muted: #d1cdc5;
-  --color-subtle: #aaa79f;
-  --color-border: #394b41;
-  --color-ink: #09110d;
-  --color-accent: #a9d8aa;
-  --color-secondary: #d1efd0;
-  --frame-gold: #78a486;
-  --frame-light: #c9edc5;
-  --frame-shadow: #3c6651;
-  --frame-dark: #1b3429;
-  --retro-frame: url('/frames/gold-pixel.svg');
-  --retro-panel-frame: url('/frames/celadon-panel.svg');
-  --selection-frame: url('/frames/selection-corners.svg');
-  --card-selection-frame: url('/frames/card-selection.svg');
-  --font-heading: 'Press Start 2P', monospace;
-  --font-ui: 'Press Start 2P', monospace;
-  --font-body: 'Inter', sans-serif;
-  --font-mono: var(--font-ui);
+  --color-panel: #000;
+  --color-panel-raised: #251a34;
+  --color-text: #f4f6fc;
+  --color-muted: #c0c7d6;
+  --color-subtle: #9eaac1;
+  --color-border: #392d47;
+  --color-ink: #040d1a;
+  --color-accent: #c4a3ea;
+  --color-secondary: #e0cef6;
+  --desktop-title: #2c0754;
+  --desktop-active: #3d0d70;
+  --desktop-edge: #79618f;
+  --desktop-highlight: #c2a1e8;
+  --desktop-selection: #57208b;
+  --font-heading: 'Sora Variable', 'Segoe UI', sans-serif;
+  --font-body: 'DM Sans Variable', 'Segoe UI', sans-serif;
+  --font-ui: var(--font-body);
+  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
   --text-display: clamp(2.5rem, 4.3vw, 4.5rem);
   --text-heading: clamp(2rem, 3.1vw, 2.8rem);
   --text-closing: clamp(2rem, 3.3vw, 3rem);
@@ -34,11 +28,11 @@
   --text-caption: .75rem;
   --text-metadata: .625rem;
   --leading-display: 1.5;
-  --leading-heading: 1.65;
-  --leading-body: 1.85;
+  --leading-heading: 1.22;
+  --leading-body: 1.65;
   --leading-compact: 1.6;
-  --tracking-display: 0;
-  --tracking-heading: 0;
+  --tracking-display: -.045em;
+  --tracking-heading: -.035em;
   --tracking-label: 0;
   --space-1: .25rem;
   --space-2: .5rem;
@@ -99,17 +93,16 @@
   );
 }
 
-/* Neutral surfaces; chapter palettes supply the frame and accent tokens. */
 :root, [data-theme] {
   --panel-background: var(--color-panel);
-  --panel-border: #587565;
-  --panel-rule: #303b35;
+  --panel-border: var(--desktop-edge);
+  --panel-rule: var(--color-border);
   --surface-subtle: color-mix(in srgb, var(--panel-background) 97%, var(--color-accent));
   --surface-hover: color-mix(in srgb, var(--panel-background) 93%, var(--color-accent));
   --accent-soft: color-mix(in srgb, var(--color-accent) 8%, transparent);
-  --accent-hover: #d9f5d4;
-  --control-border: #7ca789;
-  --control-edge: #355945;
+  --accent-hover: #ddebff;
+  --control-border: var(--desktop-edge);
+  --control-edge: var(--desktop-edge);
 }
 
 @media (max-width: 800px) {

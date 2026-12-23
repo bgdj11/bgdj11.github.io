@@ -1,1 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="540" viewBox="0 0 1000 540" role="img"><title>Federated Actor Learning</title><desc>Custom actor runtime + two coordination designs</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#92c5dc"/></marker></defs><rect width="1000" height="540" fill="#0b151d"/><g font-family="Arial,Helvetica,sans-serif"><text x="32" y="45" fill="#e7eee9" font-size="30">Federated Actor Learning</text><text x="32" y="80" fill="#b6c8cd" font-size="20">Custom actor runtime + two coordination designs</text><rect x="32" y="120" width="450" height="380" rx="8" fill="#101e26" stroke="#3d5660" stroke-width="2"/><text x="52" y="152" fill="#b6c8cd" font-size="20">COORDINATED</text><rect x="518" y="120" width="450" height="380" rx="8" fill="#101e26" stroke="#3d5660" stroke-width="2"/><text x="538" y="152" fill="#b6c8cd" font-size="20">GOSSIP</text><rect x="60" y="190" width="394" height="100" rx="6" fill="#172831" stroke="#92c5dc" stroke-width="2"/><text x="80" y="224" fill="#92c5dc" font-size="23">Provider → Workers</text><text x="80" y="257" fill="#e7eee9" font-size="20">Round-based local training</text><path d="M257 290V340" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><rect x="60" y="350" width="394" height="100" rx="6" fill="#172831" stroke="#dec68b" stroke-width="2"/><text x="80" y="384" fill="#dec68b" font-size="23">Weighted aggregation</text><text x="80" y="417" fill="#e7eee9" font-size="20">FedAvg + evaluation</text><rect x="546" y="190" width="394" height="100" rx="6" fill="#172831" stroke="#aacba4" stroke-width="2"/><text x="566" y="224" fill="#aacba4" font-size="23">Autonomous peers</text><text x="566" y="257" fill="#e7eee9" font-size="20">Independent local training</text><path d="M743 290V340" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><rect x="546" y="350" width="394" height="100" rx="6" fill="#172831" stroke="#dec68b" stroke-width="2"/><text x="566" y="384" fill="#dec68b" font-size="23">Replicated state</text><text x="566" y="417" fill="#e7eee9" font-size="20">LWWMap + asynchronous exchange</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" width="1000" height="540" role="img">
+<title>Coordinator and gossip networks</title>
+<desc>One central actor with worker spokes and a second network of autonomous peers.</desc>
+<defs>
+<marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto-start-reverse">
+<path d="M0 0L10 5L0 10Z" fill="#bdcde3"/>
+</marker>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+<circle cx="1" cy="1" r="1" fill="#27394e"/>
+</pattern>
+</defs>
+<rect width="100%" height="100%" fill="#0c1523"/>
+<rect width="100%" height="100%" fill="url(#grid)"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<path d="M244 243 L89 243" stroke="#7ec6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M244 243 L197.5 103.5" stroke="#7ec6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M244 243 L375.75 146.9" stroke="#7ec6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M244 243 L372.65 345.3" stroke="#7ec6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M244 243 L177.35 379.4" stroke="#7ec6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="244" cy="243" r="29" fill="#ffd189"/>
+<circle cx="89" cy="243" r="19" fill="#7ec6ff"/>
+<circle cx="89" cy="243" r="6" fill="#102034"/>
+<circle cx="197.5" cy="103.5" r="19" fill="#7ec6ff"/>
+<circle cx="197.5" cy="103.5" r="6" fill="#102034"/>
+<circle cx="375.75" cy="146.9" r="19" fill="#7ec6ff"/>
+<circle cx="375.75" cy="146.9" r="6" fill="#102034"/>
+<circle cx="372.65" cy="345.3" r="19" fill="#7ec6ff"/>
+<circle cx="372.65" cy="345.3" r="6" fill="#102034"/>
+<circle cx="177.35" cy="379.4" r="19" fill="#7ec6ff"/>
+<circle cx="177.35" cy="379.4" r="6" fill="#102034"/>
+<path d="M580 243 L688.5 103.5" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M688.5 103.5 L866.75 146.9" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M866.75 146.9 L863.65 345.3" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M863.65 345.3 L668.35 379.4" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M668.35 379.4 L580 243" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M580 243L863.65 345.3L688.5 103.5" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="580" cy="243" r="19" fill="#67ddc2"/>
+<circle cx="580" cy="243" r="6" fill="#102034"/>
+<circle cx="688.5" cy="103.5" r="19" fill="#67ddc2"/>
+<circle cx="688.5" cy="103.5" r="6" fill="#102034"/>
+<circle cx="866.75" cy="146.9" r="19" fill="#67ddc2"/>
+<circle cx="866.75" cy="146.9" r="6" fill="#102034"/>
+<circle cx="863.65" cy="345.3" r="19" fill="#67ddc2"/>
+<circle cx="863.65" cy="345.3" r="6" fill="#102034"/>
+<circle cx="668.35" cy="379.4" r="19" fill="#67ddc2"/>
+<circle cx="668.35" cy="379.4" r="6" fill="#102034"/>
+<path d="M494 82V445" stroke="#394966" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="245" y="476" fill="#7ec6ff" font-size="52" font-weight="650" text-anchor="middle">Provider</text>
+<text x="735" y="476" fill="#67ddc2" font-size="52" font-weight="650" text-anchor="middle">Gossip</text>
+</g>
+</svg>

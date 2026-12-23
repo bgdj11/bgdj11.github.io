@@ -18,3 +18,31 @@ stable-fluid.webp — 09_stable_fluids/soldivergence.gif
 advection.webp — 09_stable_fluids/soladvection.gif
 sph.webp — 08_sph/solviscosity1.gif
 Source: user-supplied local INF585-CSC51085EP course directory. Converted to looping WebP; visual content unchanged.
+
+Updated portable guide additions (23 December 2026):
+extra-3-code_organization.webp: 03_character_animation/code_organization.png
+extra-1-01introduction.webp: 01_introduction/01introduction.gif
+extra-2-02abouncingsol.webp: 02_procedural/a_bouncing_spheres/02abouncingsol.gif
+extra-3-solution_02_walk.webp: 03_character_animation/solution_02_walk.gif
+extra-3-solution_03_head.webp: 03_character_animation/solution_03_head.gif
+extra-4-sollbs.webp: 04_skinning/b_skinning_plus_animation/sollbs.gif
+extra-4-solsmoothtransitioneffectlbs.webp: 04_skinning/b_skinning_plus_animation/solsmoothtransitioneffectlbs.gif
+extra-4-solutionheadlbs.webp: 04_skinning/b_skinning_plus_animation/solutionheadlbs.gif
+extra-4-solutioniklbs.webp: 04_skinning/b_skinning_plus_animation/solutioniklbs.gif
+extra-5-collision_sphere_plane.webp: 05_sphere_collision/collision_sphere_plane.png
+extra-5-collision_sphere_sphere.webp: 05_sphere_collision/collision_sphere_sphere.png
+extra-5-03spherecollidesol2.webp: 05_sphere_collision/03spherecollidesol2.gif
+extra-6-soltranslationcamera.webp: 06_deformers/a_interactive_deformers/soltranslationcamera.gif
+extra-6-soltranslationnormal.webp: 06_deformers/a_interactive_deformers/soltranslationnormal.gif
+extra-6-solscale.webp: 06_deformers/a_interactive_deformers/solscale.gif
+extra-6-solperlin.webp: 06_deformers/a_interactive_deformers/solperlin.gif
+extra-6-currentstate.webp: 06_deformers/b_laplacian_deformation/currentstate.gif
+extra-6-sollaplaceplane.webp: 06_deformers/b_laplacian_deformation/sollaplaceplane.gif
+extra-6-solarapplane.webp: 06_deformers/b_laplacian_deformation/solarapplane.gif
+extra-7-exampleprogram.webp: 07_shapes_and_clothes/a_shape_matching/exampleprogram.gif
+extra-7-solparticlecollision.webp: 07_shapes_and_clothes/a_shape_matching/solparticlecollision.gif
+extra-7-solplasticdeform.webp: 07_shapes_and_clothes/a_shape_matching/solplasticdeform.gif
+extra-8-baseprogram.webp: 08_sph/baseprogram.gif
+extra-8-solpressure.webp: 08_sph/solpressure.gif
+extra-8-solviscosity2.webp: 08_sph/solviscosity2.gif
+extra-9-soldiffusion.webp: 09_stable_fluids/soldiffusion.gif

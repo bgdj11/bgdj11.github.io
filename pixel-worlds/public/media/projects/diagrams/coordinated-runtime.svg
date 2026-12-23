@@ -1,1 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" role="img"><title>Coordinated training: explicit round state</title><desc>Actors exchange model messages; each worker retains its local samples</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#92c5dc"/></marker></defs><rect width="1000" height="650" fill="#0b151d"/><g font-family="Arial,Helvetica,sans-serif"><text x="32" y="45" fill="#e7eee9" font-size="30">Coordinated training: explicit round state</text><text x="32" y="80" fill="#b6c8cd" font-size="20">Actors exchange model messages; each worker retains its local samples</text><rect x="32" y="145" width="240" height="120" rx="6" fill="#172831" stroke="#92c5dc" stroke-width="2"/><text x="52" y="179" fill="#92c5dc" font-size="23">Provider</text><text x="52" y="212" fill="#e7eee9" font-size="20">Start round</text><text x="52" y="240" fill="#e7eee9" font-size="20">Distribute model</text><rect x="380" y="145" width="240" height="120" rx="6" fill="#172831" stroke="#aacba4" stroke-width="2"/><text x="400" y="179" fill="#aacba4" font-size="23">Workers</text><text x="400" y="212" fill="#e7eee9" font-size="20">Train local partitions</text><text x="400" y="240" fill="#e7eee9" font-size="20">Return model + count</text><rect x="728" y="145" width="240" height="120" rx="6" fill="#172831" stroke="#dec68b" stroke-width="2"/><text x="748" y="179" fill="#dec68b" font-size="23">Aggregator</text><text x="748" y="212" fill="#e7eee9" font-size="20">Sample-weighted</text><text x="748" y="240" fill="#e7eee9" font-size="20">FedAvg</text><path d="M272 200H374" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><path d="M620 200H722" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><rect x="380" y="365" width="240" height="120" rx="6" fill="#172831" stroke="#aacba4" stroke-width="2"/><text x="400" y="399" fill="#aacba4" font-size="23">Local feature data</text><text x="400" y="432" fill="#e7eee9" font-size="20">Independent partitions</text><text x="400" y="460" fill="#e7eee9" font-size="20">No sample exchange</text><path d="M500 365V272" fill="none" stroke="#aacba4" stroke-width="2.5"  marker-end="url(#arrow)"/><rect x="728" y="365" width="240" height="120" rx="6" fill="#172831" stroke="#dec68b" stroke-width="2"/><text x="748" y="399" fill="#dec68b" font-size="23">Evaluator</text><text x="748" y="432" fill="#e7eee9" font-size="20">Evaluate aggregate</text><text x="748" y="460" fill="#e7eee9" font-size="20">Record round</text><path d="M848 265V358" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><path d="M848 485V520H150V272" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><text x="195" y="505" fill="#92c5dc" font-size="21">Next round</text><text x="32" y="576" fill="#e7eee9" font-size="23">The orchestration path owns progress through a round.</text><text x="32" y="613" fill="#b6c8cd" font-size="20">Worker updates are weighted by sample count; evaluation is a separate actor.</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" role="img">
+<title>One coordinated round</title>
+<desc>Provider exchanges model and updates with workers, passes a batch to the aggregator, and sends the global model to the evaluator.</desc>
+<defs>
+<marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto-start-reverse">
+<path d="M0 0L10 5L0 10Z" fill="#bdcde3"/>
+</marker>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+<circle cx="1" cy="1" r="1" fill="#27394e"/>
+</pattern>
+</defs>
+<rect width="100%" height="100%" fill="#0c1523"/>
+<rect width="100%" height="100%" fill="url(#grid)"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="44" y="67" fill="#eaf2ff" font-size="40" font-weight="650" text-anchor="start">One coordinated round</text>
+<text x="46" y="108" fill="#b2c6df" font-size="22" font-weight="450" text-anchor="start">Each mailbox carries a model or an update with its local sample count.</text>
+<path d="M44 137H956" stroke="#7ec6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="44" y="192" width="250" height="85" rx="14" fill="#142235" stroke="#7ec6ff" stroke-width="2"/>
+<text x="169" y="228" fill="#eaf2ff" font-size="26" font-weight="650" text-anchor="middle">Workers A–C</text>
+<text x="169" y="256" fill="#b2c6df" font-size="17" font-weight="450" text-anchor="middle">local regional partitions</text>
+<rect x="375" y="192" width="250" height="85" rx="14" fill="#142235" stroke="#ffd189" stroke-width="2"/>
+<text x="500" y="228" fill="#eaf2ff" font-size="26" font-weight="650" text-anchor="middle">Provider</text>
+<text x="500" y="256" fill="#b2c6df" font-size="17" font-weight="450" text-anchor="middle">tracks the round</text>
+<rect x="704" y="192" width="250" height="85" rx="14" fill="#142235" stroke="#67ddc2" stroke-width="2"/>
+<text x="829" y="228" fill="#eaf2ff" font-size="26" font-weight="650" text-anchor="middle">Aggregator</text>
+<text x="829" y="256" fill="#b2c6df" font-size="17" font-weight="450" text-anchor="middle">weighted FedAvg</text>
+<path d="M295 220H369" stroke="#7ec6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+<path d="M370 252H299" stroke="#ffd189" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+<path d="M626 220H698" stroke="#ffd189" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+<path d="M699 252H632" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+<rect x="375" y="400" width="250" height="85" rx="14" fill="#142235" stroke="#b9a5ff" stroke-width="2"/>
+<text x="500" y="436" fill="#eaf2ff" font-size="26" font-weight="650" text-anchor="middle">Evaluator</text>
+<text x="500" y="464" fill="#b2c6df" font-size="17" font-weight="450" text-anchor="middle">held-out region D</text>
+<path d="M502 279V391" stroke="#b9a5ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+<text x="524" y="342" fill="#b2c6df" font-size="18" font-weight="550" text-anchor="start">global model</text>
+<text x="50" y="344" fill="#7ec6ff" font-size="24" font-weight="550" text-anchor="start">Train locally</text>
+<text x="50" y="374" fill="#b2c6df" font-size="18" font-weight="550" text-anchor="start">Return weights and count</text>
+<text x="710" y="344" fill="#67ddc2" font-size="24" font-weight="550" text-anchor="start">Combine updates</text>
+<text x="710" y="374" fill="#b2c6df" font-size="18" font-weight="550" text-anchor="start">Return one global model</text>
+</g>
+</svg>

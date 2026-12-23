@@ -1,15 +1,15 @@
 # Editing the portfolio
 
-Personal content lives in `src/data/portfolio.ts`; project profiles live in `src/data/projects.ts`, with the animation lab in `src/data/animation-lab.ts`. No layout changes are needed to replace media or edit project text.
+Personal content lives in `src/data/portfolio.ts`. Project profiles live in `src/data/projects.ts` and its imported research and course modules.
 
 ## Sections and content
 
-`chapters` defines the six stable anchors in order: `home`, `education`, `experience`, `projects`, `beyond-code`, `contact`. Each chapter has its own editable heading, optional description and theme mapping. All six currently use the existing continuous space background; there is no extra canvas per chapter and no replacement of the planet renderer.
+`chapters` defines the seven anchors in order: `home`, `research`, `education`, `experience`, `projects`, `beyond-code`, `contact`.
 
 - `profile`: introduction, portrait, social links and resume configuration.
 - `education`: institution name in `title`, parent university in `subtitle`, separate `credential` and `degree`, optional dates/location, `credits` and `gpa`. The institution and small logo sit alongside the degree and summary on desktop, stacking on mobile. Use `presentation: 'logo'` in its media object; leave its `src` absent if no verified logo is available. Whole education, experience and hobby entries open details, including through the keyboard-focusable title; no separate “View details” label is shown.
 - `experience`: employer, role, optional dates, technologies, media and details.
-- `projects` in `src/data/projects.ts`: category, collection, summary, optional contribution/technologies, media and `caseStudy` sections. The first two projects are featured; all others, including BunHub, use compact cards. Computer Animation Lab also appears in Coursework through `coursework: true`. Shape Modeling is deferred. `category` controls the card accent. Whole cards open the existing shared dialog and preserve direct links and browser history. Keep one repository link in the header only; Animation Lab intentionally has no GitHub link. Per-section source data stays available for editorial provenance but is not rendered as repeated links.
+- Array order sets card order within each window. `featured: true` places a project in Research Projects. `cardMedia`, `previews` and `cardSummary` customize its card.
 - `hobbies`: Basketball, Board games, Video games and Fishing, with photographs, galleries and optional favorites.
 
 Every entry supports `details`, `gallery` and `links`. Remove `placeholderNote` after replacing a draft with verified content. Optional fields and empty collections are omitted. Use unique, stable IDs; project URLs use `?project=visual-reasoning#projects` and support reload, Back and Forward.
@@ -75,15 +75,15 @@ gallery: [
 ]
 ```
 
-GIFs and animated WebP previews use `kind: 'gif'`: they load lazily and loop natively without play/pause controls. Always provide a still `poster` for overview cards, or use the optional project `cardMedia`. Videos retain native controls and `preload="none"`, pausing when offscreen. Add WebVTT captions to videos with speech. Gallery arrows and the position indicator sit on the image; keyboard arrows and horizontal swipes also work. Images do not open a lightbox.
+GIFs and animated WebP previews use `kind: 'gif'`: they load lazily and loop natively without play/pause controls, including on project cards. Use the optional project `cardMedia` to choose a separate recording or still for the overview. Keep `poster` as a static fallback. Videos retain native controls and `preload="none"`, pausing when offscreen. Add WebVTT captions to videos with speech. Gallery arrows and the position indicator sit on the image; keyboard arrows and horizontal swipes also work. Project figures and hobby photographs open in an in-page image dialog.
 
 ## Rich detail content
 
-Project profiles use `caseStudy: ProjectSection[]` and the shared `ProjectCaseStudy` inside `DetailDialog`. Sections support paragraphs, paired subsections, code, `comparison` figures, galleries, tables and a source link. Set concise `navLabel` values for the “On this page” menu. Charts contain explicit labels, units, scale, series, values and provenance in `note`; `display: 'table'` is preferable for unrelated metrics. Never insert synthetic benchmarks.
+Project profiles use `caseStudy: ProjectSection[]` and the shared `ProjectCaseStudy` inside `DetailDialog`. Sections support paragraphs, paired subsections, code, `comparison` figures, inline image grids, tables and a source link. Set concise `navLabel` values for the “On this page” menu. Charts contain explicit labels, units, scale, series, values and provenance in `note`; `display: 'table'` is preferable for unrelated metrics. Never insert synthetic benchmarks.
 
-Documents contain `title`, `description`, `url`, `preview` and `format`. Add `slides: true` and an `original` PPTX URL for a presentation. The first slide deck is the default. `PresentationViewer` loads PDF.js when the project opens and displays an inline, directly browsable presentation with arrows on the slide. PDF/PPTX links remain available; there is no separate activation, zoom or fullscreen UI. Serve preconverted static PDFs; conversion is never performed in the visitor’s browser. Thesis/summary PDFs remain direct document links. Source decks are preserved.
+Documents contain `title`, `description`, `url`, `preview` and `format`. Add `slides: true` and the `original` PPTX URL for a presentation. Presentations appear already open under Research Materials with slide navigation; multiple decks get a selector. Reports and the CV open in a compact dialog with continuous vertical scrolling, selectable text, zoom, fit-to-width and download controls. Nearby PDF pages render on demand to keep long reports responsive. A project section can also supply `equations`, each with `tex` and an `explanation`; KaTeX renders the notation.
 
-Project media live in `public/media/projects/`. Replace assets there and edit their explicit media objects in `src/data/projects.ts` or `src/data/animation-lab.ts`. Keep thumbnails/posters in sync. `background` sets a CSS matte without modifying artwork. Provenance is in `public/media/projects/SOURCES.md`. Regenerate current diagrams with `node scripts/generate-case-study-diagrams.mjs` and English VQA annotations with `node scripts/translate-research-figures.mjs`. The overview keeps two featured projects visible and filters all other projects through the `work` query parameter.
+Project media live in `public/media/projects/`. Edit the actor and BunHub SVGs directly in `diagrams/`. The remaining generated diagrams use `scripts/generate-case-study-diagrams.mjs`. Asset provenance is recorded in `public/media/projects/SOURCES.md`.
 
 Use blocks to cover the information appropriate to an entry. For a project, these can be Goal, Approach, Implementation, Technical challenges, My contribution and Results. For experience, use Overview, Responsibilities and Technical contributions. Education can use Coursework and Academic projects.
 
@@ -114,6 +114,6 @@ Optionally export the PDF's first page to an image and put its path in `profile.
 
 ## Shared visual components
 
-`WorldSection` and `ContentPanel` retain the chapter structure. `FramedImage`/`PixelFrame`, the academic and timeline entries, project cards, `HobbyCard`, `ImageGallery`, `SocialLink`, `ResumePreview` and `DetailDialog` are reused throughout. Frames use the same local nine-slice SVG at `public/frames/gold-pixel.svg`; palette and spacing remain in `src/styles/tokens.css`.
+`WorldSection` places each chapter in a `DesktopWindow`. Font and color settings live in `src/styles/tokens.css`. The desktop and project styles are in `src/styles/desktop.css` and `src/styles/project-studies.css`.
 
-Dialogs are up to 1240 px wide and almost viewport-height, with scrollable content, a sticky close action, focus containment/restoration and Escape support. Mobile dialogs use nearly the full screen. There are no automatic blocking overlays. The procedural canvas, seeds, camera paths and planet interaction are unchanged.
+Projects open in a centered, framed window up to 1640 px wide with space around the edges. Other dialogs are up to 1240 px wide, with scrollable content, a sticky close action, focus containment/restoration and Escape support. Mobile dialogs leave a narrow margin around the window. There are no automatic blocking overlays. The procedural canvas, seeds, camera paths and planet interaction are unchanged.

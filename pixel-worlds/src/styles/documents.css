@@ -1,0 +1,39 @@
+.pdf-reader { width: 100%; min-width: 0; color: var(--color-text); background: #17111e; display: flex; flex-direction: column; }
+.pdf-reader-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 9px 12px; background: #241a31; border-bottom: 1px solid var(--desktop-edge); flex: none; font: 14px var(--font-body); }
+.pdf-zoom-controls, .pdf-slide-navigation { display: flex; align-items: center; gap: 7px; }
+.pdf-reader-toolbar button { min-width: 34px; min-height: 34px; padding: 5px 9px; background: #3b2b50; border: 1px solid #705c85; color: #f5efff; font: inherit; }
+.pdf-reader-toolbar button:hover:not(:disabled) { background: #594173; }
+.pdf-reader-toolbar button:disabled { opacity: .4; }
+.pdf-reader-toolbar output { min-width: 42px; text-align: center; }
+.pdf-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 16px; scrollbar-width: thin; scrollbar-color: #8d719f #1c1426; }
+.pdf-reader-document .pdf-scroll { height: min(70dvh, 900px); }
+.pdf-reader-slides .pdf-scroll { max-height: 68dvh; }
+.pdf-page { position: relative; margin: 0 auto 16px; background: white; color: black; flex: none; box-shadow: 0 2px 8px #0006; overflow: hidden; }
+.pdf-page:last-child { margin-bottom: 0; }
+.pdf-cv-link { position:absolute; }
+.pdf-cv-link:is(:hover,:focus-visible) { background:#57208b20; outline:1px solid #57208b; }
+.pdf-page canvas { display: block; width: 100%; height: 100%; }
+.pdf-text-layer { position: absolute; inset: 0; overflow: clip; opacity: 1; line-height: 1; text-align: initial; text-size-adjust: none; transform-origin: 0 0; --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)); }
+.pdf-text-layer :is(span, br) { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0 0; user-select: text; }
+.pdf-text-layer > :not(.markedContent), .pdf-text-layer .markedContent span:not(.markedContent) { --font-height: 0; --scale-x: 1; --rotate: 0deg; font-size: calc(var(--text-scale-factor) * var(--font-height)); transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)); }
+.pdf-text-layer .markedContent { display: contents; }
+/* The canvas already paints the glyphs. Only tint the selection on top. */
+.pdf-text-layer::selection, .pdf-text-layer ::selection {
+  background: #925dde55;
+  color: transparent;
+  text-shadow: none;
+}
+.pdf-reader-preview .pdf-scroll { padding: 0; overflow: hidden; }
+.media-dialog:has(.pdf-reader-document), .desktop-portfolio .resume-dialog { width: min(1000px, calc(100vw - 36px)); height: 86dvh; max-height: 86dvh; }
+.media-dialog-document, .resume-document { min-height: 0; flex: 1; overflow: hidden; }
+.media-dialog-document .pdf-reader-document, .resume-document .pdf-reader-document { height: 100%; }
+.media-dialog-document .pdf-reader-document .pdf-scroll, .resume-document .pdf-reader-document .pdf-scroll { height: auto; flex: 1; }
+.desktop-portfolio .resume-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+.inline-presentation { margin-top: 24px; border: 1px solid var(--desktop-edge); }
+.inline-presentation .deck-selector { padding: 12px; margin: 0; background: #1c1426; }
+@media (max-width: 520px) {
+  .pdf-reader-toolbar { padding: 7px; gap: 6px; font-size: 12px; }
+  .pdf-page-total { display: none; }
+  .pdf-zoom-controls { margin-left: auto; }
+  .pdf-reader-slides .pdf-reader-toolbar { justify-content: center; }
+}

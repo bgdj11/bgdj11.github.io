@@ -1,87 +1,84 @@
+% Compile with Tectonic or XeLaTeX from this directory.
 \documentclass[10pt,a4paper]{article}
-\usepackage[left=1.32cm,right=1.32cm,top=1.10cm,bottom=0.78cm]{geometry}
+\usepackage[left=14mm,right=14mm,top=10mm,bottom=10mm]{geometry}
 \usepackage{fontspec}
-\setmainfont{Liberation Sans}
-\usepackage{enumitem}
-\usepackage{hyperref}
-\usepackage{qrcode}
+\setmainfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Ligatures=NoCommon]
 \usepackage{xcolor}
-\usepackage{microtype}
-\usepackage{tabularx}
+\definecolor{ink}{HTML}{17212D}
+\definecolor{accent}{HTML}{15536B}
+\definecolor{muted}{HTML}{425566}
+\definecolor{divider}{HTML}{A9C0C8}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,urlcolor=accent,pdfauthor={Bogdan Dukic},pdftitle={Bogdan Dukic | CV}}
 \pagestyle{empty}
-\hypersetup{colorlinks=true,urlcolor=black,linkcolor=black,pdfauthor={Bogdan Dukic},pdftitle={Bogdan Dukic - CV}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0pt}
-\setlength{\emergencystretch}{1.5em}
 \raggedright\hyphenpenalty=10000\exhyphenpenalty=10000
-\newcommand{\CVText}{\fontsize{9.52}{10.85}\selectfont}
-\newcommand{\CVSm}{\fontsize{9.18}{10.55}\selectfont}
-\newcommand{\cvsection}[1]{\vspace{5.5pt}\noindent{\fontsize{11.0}{12.4}\selectfont\bfseries #1}\par\vspace{2.0pt}\hrule height .48pt\vspace{3.4pt}}
-\newcommand{\entry}[2]{\noindent\textbf{#1}\hfill{\CVSm #2}\par}
-\newcommand{\pbullet}[1]{\par\noindent\hspace*{2.5pt}\makebox[10pt][l]{\textbullet}\begin{minipage}[t]{\dimexpr\linewidth-15pt\relax}\raggedright\CVText #1\end{minipage}\par\vspace{0.45pt}}
+\newcommand{\bodyfont}{\fontsize{9.6}{11.95}\selectfont}
+\newcommand{\secondary}{\color{muted}\fontsize{9.1}{11}\selectfont}
+\newcommand{\cvsection}[1]{\vspace{8pt}{\color{accent}\fontsize{10.8}{12.6}\selectfont\bfseries #1\par}\vspace{2pt}{\color{divider}\hrule height .55pt}\vspace{4pt}}
+\newcommand{\entry}[2]{{\fontsize{10.2}{12}\selectfont\bfseries #1}\hfill{\secondary #2}\par\vspace{1pt}}
+\newcommand{\point}[1]{\begingroup\hangindent=11pt\hangafter=1\makebox[11pt][l]{\color{accent}\textbullet}#1\par\endgroup\vspace{1pt}}
+\newcommand{\links}[1]{{\secondary #1\par}\vspace{1.5pt}}
+\newcommand{\sep}{\enspace{\color{divider}\textbar}\enspace}
 \begin{document}
-\CVText
-\begin{minipage}[t]{0.86\textwidth}
-  {\fontsize{19}{20}\selectfont\bfseries Bogdan Dukic}\par\vspace{0.5pt}
-  {\fontsize{9.75}{11.2}\selectfont Machine Learning \textbar\ Computer Vision \textbar\ Computer Graphics \textbar\ Research Engineering}\par\vspace{1.5pt}
-  Palaiseau, France \textbar\ \href{mailto:bogdandjukic25@gmail.com}{\underline{bogdandjukic25@gmail.com}} \textbar\ +33 7 46 41 82 15\par\vspace{0.5pt}
-  \href{https://bgdj11.github.io/}{\underline{bgdj11.github.io}} \textbar\ \href{https://github.com/bgdj11}{\underline{GitHub: bgdj11}} \textbar\ \href{https://www.linkedin.com/in/bogdandjukic25/}{\underline{LinkedIn: bogdandjukic25}}
-\end{minipage}\hfill\begin{minipage}[t]{0.11\textwidth}
-\centering\vspace{-5pt}\qrcode[height=1.47cm]{https://bgdj11.github.io/}\par{\fontsize{7}{8}\selectfont Portfolio}
-\end{minipage}
-\vspace{1pt}
+\color{ink}\bodyfont
+\begin{minipage}[c]{0.88\textwidth}
+  {\fontsize{21}{24}\selectfont\bfseries Bogdan Dukic\par}
+  \vspace{3pt}
+  Palaiseau, France \sep \href{mailto:bogdandjukic25@gmail.com}{bogdandjukic25@gmail.com} \sep +33 7 46 41 82 15\par
+  \href{https://bgdj11.github.io/}{bgdj11.github.io} \sep \href{https://github.com/bgdj11}{github.com/bgdj11} \sep \href{https://www.linkedin.com/in/bogdandjukic25/}{linkedin.com/in/bogdandjukic25}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.11\textwidth}
+  \centering\href{https://bgdj11.github.io/}{\XeTeXpicfile "portfolio-qr.png" width 18mm}\par
+  {\color{muted}\fontsize{8}{9}\selectfont Portfolio}
+\end{minipage}\par
 
 \cvsection{EDUCATION}
 \entry{École Polytechnique, Institut Polytechnique de Paris}{Sep 2026 -- 2028 (expected)}
-MScT in Visual and Creative Artificial Intelligence\par
-Coursework: Foundations of Machine Learning, Image Analysis and Computer Vision, Digital Representations and Analysis of Shapes, Computer Animation.\par
-Upcoming: Advanced Deep Learning, Multimodal Generative AI, Image Synthesis.\par
-\hspace*{10pt}Scholarship: École Polytechnique Foundation Excellence Scholarship (2026--2028).\par
+MSc\&T in Visual and Creative Artificial Intelligence\par
+\links{\textbf{Coursework}\enspace Foundations of Machine Learning, Image Analysis and Computer Vision, Digital Representations and Analysis of Shapes, Computer Animation, Advanced Deep Learning, Multimodal Generative AI, Image Synthesis.}
+\links{\textbf{Scholarships}\enspace Dositeja for Postgraduate Studies Abroad and École Polytechnique Foundation Excellence (2026--2028).}
 \vspace{4pt}
 \entry{Faculty of Technical Sciences, University of Novi Sad}{Oct 2021 -- Jul 2026}
-BSc in Computing and Control Engineering \textbar\ Intelligent Systems \textbar\ GPA 9.55/10\par
-Coursework: Computer Graphics, Computational Intelligence, Knowledge-Based Systems, Optimization, Data Structures.\par
-\hspace*{10pt}{\fontsize{9.40}{10.85}\selectfont Scholarships: Young Talents of Serbia (Dositeja, 2025), Don Walker -- Magna (2022--25), Ministry of Education (2022--24).}\par
+BSc in Computing and Control Engineering \sep Intelligent Systems \sep \textbf{GPA 9.55/10}\par
+\links{\textbf{Coursework}\enspace Computer Graphics, Computational Intelligence, Knowledge-Based Systems, Optimization, Data Structures.}
+\links{\textbf{Scholarships}\enspace Dositeja for Academic Excellence (2025), Don Walker at Magna (2022--2025), Ministry of Education (2022--2024).}
 
-\cvsection{SELECTED PROJECTS \& RESEARCH}
-\entry{\href{https://github.com/bgdj11/neurosymbolic-vqa}{\underline{Neuro-Symbolic Visual Scene Understanding}}}{Bachelor's thesis \textbar\ 2025--2026}
-Python, PyTorch \textbar\ \href{https://github.com/bgdj11/neurosymbolic-vqa/blob/main/docs/presentation/DIPLOMSKI_RAD_BOGDAN_PDF_JUL.pdf}{\underline{Full thesis (SR)}} \textbar\ \href{https://github.com/bgdj11/neurosymbolic-vqa/blob/main/docs/one-page-summary.pdf}{\underline{Research summary (EN)}}\par
-\pbullet{Designed a modular visual question answering system linking neural perception to a 27-operator typed DSL, validated programs and deterministic, interpretable execution.}
-\pbullet{Fine-tuned T5-small for question-to-program translation, then adapted it to human questions with REINFORCE, execution rewards and KL regularization without target-domain program labels.}
-\pbullet{Increased CLEVR-Humans end-to-end accuracy from 32.7\% to 45.6\% on 7,202 questions. Reduced execution failures from 25.5\% to 0.6\% in the annotated-scene track; achieved 99.9\% CLEVR accuracy with scene graphs and 79.0\% end-to-end.}
-\vspace{2pt}
-\entry{\href{https://github.com/bgdj11/federated-actor-learning}{\underline{Federated Actor Learning}}}{2026}
-\pbullet{Implemented an asynchronous actor runtime with local/TCP messaging, supervision and SQLite persistence for coordinated FedAvg and decentralized CRDT-based gossip learning.}
-\pbullet{Evaluated both training workflows on non-IID EuroSAT partitions using ResNet18 features, including model exchange, aggregation, state merging and checkpoint recovery.}
-\vspace{2pt}
-\entry{\href{https://github.com/bgdj11/photometric-stereo-reconstruction}{\underline{Photometric Stereo \& Differentiable 3D Terrain Reconstruction}}}{2026 -- Present}
-\pbullet{Built a multi-light terrain reconstruction pipeline combining classical photometric stereo (LS/IRLS), neural height fields and differentiable inverse rendering in PyTorch.}
-\pbullet{Jointly estimated surface geometry and unknown spotlight parameters using Fourier-feature MLPs, per-pixel reflectance estimation and regularized height-map refinement.}
-\pbullet{Reduced mean surface-normal angular error by 46--59\% over a standard MLP baseline on textured synthetic scenes; extending the pipeline to real photos and future Unreal Engine terrain assets.}
+\cvsection{PROJECTS AND RESEARCH}
+\entry{\href{https://bgdj11.github.io/?project=visual-reasoning}{\underline{Neuro-Symbolic Visual Question Answering}}}{Bachelor's thesis \sep 2025--2026}
+\links{Python, PyTorch, YOLOv8, FastSAM, MiDaS, CLIP, T5}
+\point{Fine-tuned YOLOv8m and combined its detections with FastSAM proposals (\textbf{92.9\% F1} on 1,000 CLEVR images). Used MiDaS depth estimates to resolve overlapping masks and CLIP to assign object attributes in a scene graph.}
+\point{Designed a typed domain-specific language (DSL) with 27 operators and implemented a validator and symbolic executor that traces each step of a program over the scene graph.}
+\point{Trained T5-small to generate DSL programs, reaching 99.9\% accuracy on annotated CLEVR graphs and 79.0\% from images. REINFORCE raised end-to-end accuracy from \textbf{32.7\% to 45.6\%} on 7,202 CLEVR-Humans questions.}
+\vspace{4pt}
+\entry{\href{https://bgdj11.github.io/?project=photometric-stereo}{\underline{Photometric Stereo: 3D Surface Modeling from Images}}}{École Polytechnique \sep 2026}
+\links{Python, PyTorch, Blender, Unreal Engine}
+\point{Implemented least squares and robust IRLS baselines. To model how illumination varies across the terrain, built a differentiable renderer that jointly estimates surface heights, spotlight positions and beam directions.}
+\point{Compared Fourier and cubic B-spline features. On synthetic mountains, Fourier features cut mean surface normal error from \textbf{17.33° to 13.86°}. Refining individual heights further reduced it to \textbf{7.10°}.}
+\point{Reconstructed two handmade clay terrains from six photographs each, moving the light between shots while keeping the camera fixed. Imported the resulting 16-bit height maps into Unreal Engine as editable landscapes.}
+\vspace{4pt}
+\entry{\href{https://bgdj11.github.io/?project=federated-actor-learning}{\underline{Federated Actor Learning}}}{2026}
+\point{Implemented federated learning from scratch on a custom Python actor system. Workers exchange model updates over TCP while keeping data local, either through a coordinator or directly via peer-to-peer gossip.}
+\point{Used a last-writer-wins CRDT to merge delayed or duplicate updates and SQLite snapshots to restore each peer's saved state after a restart.}
 
-\cvsection{PROFESSIONAL \& RESEARCH EXPERIENCE}
-\entry{AI Engineer \textbar\ Comtrade System Integration}{Jan -- Aug 2026 \textbar\ Belgrade}
-\pbullet{Designed and implemented the first working prototype of a visual, node-based platform for creating AI voice agents, laying the foundation for a larger development project.}
-\pbullet{Created a modular real-time architecture with LiveKit and interchangeable STT, LLM and TTS providers, allowing non-technical users to configure voice agents through a React-based visual editor.}
-\pbullet{Developed enterprise document retrieval and question-answering systems, combining document parsing (Docling/OCR), semantic chunking, hybrid search and reranking across Azure and on-premises deployments.}
-\pbullet{Automated agent knowledge-base management and implemented conversation analytics and configurable safeguards, helping users monitor and refine agent behavior.}
-\pbullet{Benchmarked retrieval strategies, multilingual language models and speech technologies to guide architectural and model selection decisions.}
-\pbullet{Implemented a Microsoft Teams meeting assistant that used transcripts and live context to track agenda coverage, detect skipped topics and answer participants' questions.}
-\vspace{2pt}
-\entry{Data Science Intern \textbar\ Daze Solutions Limited}{Dec 2024 \textbar\ Remote}
-\pbullet{Built a Python/Pandas data pipeline to extract, clean and normalize real-estate records, engineering structured property features for exploratory analysis and downstream clustering.}
-\pbullet{Applied K-means clustering to engineered property features and visualized cluster profiles to compare groups of properties and identify patterns in the real-estate dataset.}
-\vspace{2pt}
-\entry{Research Intern \textbar\ Petnica Science Center}{Apr 2019 -- Sep 2020 \textbar\ Petnica}
-\pbullet{Conducted biology and chemistry laboratory research involving experimental design, data interpretation, scientific writing and presentation of results.}
+\cvsection{EXPERIENCE}
+\entry{AI Engineer \sep Comtrade System Integration}{Jan -- Aug 2026 \sep Belgrade}
+\point{Built the first prototype of a voice agent platform using LiveKit. Connected speech recognition, language models and speech synthesis to a visual editor so users could design call flows without writing code.}
+\point{Developed call analytics for reviewing conversations, added configurable rules for agent behavior and evaluated speech models for Serbian-language calls.}
+\point{Built retrieval-augmented generation pipelines for scanned and digital documents using Docling, OCR, hybrid search and semantic reranking. Supported both Azure and on-premises deployments.}
+\point{Contributed to a Microsoft Teams assistant that compared live transcripts with meeting agendas, flagged missed topics and answered questions about the discussion.}
+\vspace{3pt}
+\entry{Data Science Intern \sep Daze Solutions Limited}{Dec 2024 \sep Remote}
+\point{Cleaned property records from PostgreSQL with Python and pandas. Used K-means to group similar properties and visualized how their features differed across clusters.}
+\vspace{3pt}
+\entry{Research Intern \sep Petnica Science Center}{Apr 2019 -- Sep 2020 \sep Petnica}
+\point{Conducted biology and chemistry experiments, analyzed data and presented findings at research seminars.}
 
 \cvsection{TECHNICAL SKILLS \& LANGUAGES}
-Programming: Python, C++, C\#, Java, SQL.\par
-Computer Graphics \& Geometry: OpenGL, Blender, Godot, curve/surface modeling, mesh processing, point clouds.\par
-Animation \& Simulation: Kinematics, skinning, rigid-body dynamics, physics-based simulation.\par
-3D Vision \& Rendering: OpenCV, 3D reconstruction, photometric stereo, differentiable/inverse rendering.\par
-Machine Learning \& Scientific Computing: PyTorch, Transformers, scikit-learn, NumPy, SciPy, Pandas.\par
-AI Systems \& Infrastructure: RAG, FAISS, LiveKit, FastAPI, Docker, Microsoft Azure, Git, Linux.\par
-Mathematics: Linear algebra, numerical optimization, geometry, probability \& statistics.\par
-Languages: Serbian (native), English (C1, TOEFL iBT 100/120), French (actively learning).
+\textbf{Programming}\enspace Python, C++, C\#, Java, SQL \sep \textbf{Machine learning}\enspace PyTorch, Transformers, scikit-learn, NumPy, SciPy\par
+\textbf{Vision \& graphics}\enspace OpenCV, OpenGL, Blender, Unreal Engine, Godot, mesh processing, animation, inverse rendering\par
+\textbf{AI systems}\enspace FAISS, FastAPI, LiveKit, Docker, Azure, Git, Linux\par
+\textbf{Languages}\enspace Serbian (native), English (C1, TOEFL iBT 100/120), French (learning)
 \end{document}

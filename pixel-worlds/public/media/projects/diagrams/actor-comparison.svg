@@ -1,1 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" role="img"><title>One actor runtime, two coordination designs</title><desc>Async mailboxes and actor references over local or framed TCP messages</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#92c5dc"/></marker></defs><rect width="1000" height="650" fill="#0b151d"/><g font-family="Arial,Helvetica,sans-serif"><text x="32" y="45" fill="#e7eee9" font-size="30">One actor runtime, two coordination designs</text><text x="32" y="80" fill="#b6c8cd" font-size="20">Async mailboxes and actor references over local or framed TCP messages</text><rect x="32" y="110" width="450" height="450" rx="8" fill="#101e26" stroke="#3d5660" stroke-width="2"/><text x="52" y="142" fill="#b6c8cd" font-size="20">COORDINATED ROUNDS</text><rect x="518" y="110" width="450" height="450" rx="8" fill="#101e26" stroke="#3d5660" stroke-width="2"/><text x="538" y="142" fill="#b6c8cd" font-size="20">AUTONOMOUS GOSSIP</text><rect x="58" y="170" width="190" height="90" rx="6" fill="#172831" stroke="#92c5dc" stroke-width="2"/><text x="78" y="204" fill="#92c5dc" font-size="23">Provider</text><text x="78" y="237" fill="#e7eee9" font-size="20">Start round</text><rect x="274" y="170" width="182" height="90" rx="6" fill="#172831" stroke="#92c5dc" stroke-width="2"/><text x="294" y="204" fill="#92c5dc" font-size="23">Workers</text><text x="294" y="237" fill="#e7eee9" font-size="20">Local training</text><path d="M248 215H270" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><rect x="58" y="352" width="190" height="90" rx="6" fill="#172831" stroke="#92c5dc" stroke-width="2"/><text x="78" y="386" fill="#92c5dc" font-size="23">Evaluator</text><text x="78" y="419" fill="#e7eee9" font-size="20">Assess model</text><rect x="274" y="352" width="182" height="90" rx="6" fill="#172831" stroke="#92c5dc" stroke-width="2"/><text x="294" y="386" fill="#92c5dc" font-size="23">Aggregator</text><text x="294" y="419" fill="#e7eee9" font-size="20">FedAvg</text><path d="M365 260V348" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><path d="M274 397H252" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><path d="M153 352V265" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><text x="58" y="505" fill="#aacba4" font-size="21">One shared round boundary</text><rect x="570" y="170" width="340" height="95" rx="6" fill="#172831" stroke="#aacba4" stroke-width="2"/><text x="590" y="204" fill="#aacba4" font-size="23">Peer A</text><text x="590" y="237" fill="#e7eee9" font-size="20">Train • merge • publish</text><rect x="544" y="366" width="190" height="95" rx="6" fill="#172831" stroke="#aacba4" stroke-width="2"/><text x="564" y="400" fill="#aacba4" font-size="23">Peer B</text><text x="564" y="433" fill="#e7eee9" font-size="20">Local view</text><rect x="756" y="366" width="190" height="95" rx="6" fill="#172831" stroke="#aacba4" stroke-width="2"/><text x="776" y="400" fill="#aacba4" font-size="23">Peer C</text><text x="776" y="433" fill="#e7eee9" font-size="20">Local view</text><path d="M640 265V360" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><path d="M850 366V270" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><path d="M734 415H750" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><text x="544" y="540" fill="#dec68b" font-size="20">LWWMap state + peer discovery</text><text x="544" y="505" fill="#aacba4" font-size="20">Independent clocks, temporary divergence</text><text x="32" y="607" fill="#b6c8cd" font-size="22">SQLite checkpoints support recovery; CRDT convergence is not model convergence.</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" role="img">
+<title>Two ways to train one model</title>
+<desc>A provider coordinates rounds. Gossip peers merge replicas.</desc>
+<defs>
+<marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto-start-reverse">
+<path d="M0 0L10 5L0 10Z" fill="#bdcde3"/>
+</marker>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+<circle cx="1" cy="1" r="1" fill="#27394e"/>
+</pattern>
+</defs>
+<rect width="100%" height="100%" fill="#0c1523"/>
+<rect width="100%" height="100%" fill="url(#grid)"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="44" y="67" fill="#eaf2ff" font-size="40" font-weight="650" text-anchor="start">Two ways to train one model</text>
+<text x="46" y="108" fill="#b2c6df" font-size="22" font-weight="450" text-anchor="start">Regional workers keep their training examples local.</text>
+<path d="M44 137H956" stroke="#7ec6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="44" y="165" width="445" height="386" rx="14" fill="#121f34" stroke="#334965" stroke-width="2"/>
+<rect x="511" y="165" width="445" height="386" rx="14" fill="#121f34" stroke="#334965" stroke-width="2"/>
+<path d="M265 324 L173 324" stroke="#7ec6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M265 324 L237.4 241.2" stroke="#7ec6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M265 324 L343.2 266.96" stroke="#7ec6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M265 324 L341.36 384.72" stroke="#7ec6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M265 324 L225.44 404.96" stroke="#7ec6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="265" cy="324" r="29" fill="#ffd189"/>
+<circle cx="173" cy="324" r="19" fill="#7ec6ff"/>
+<circle cx="173" cy="324" r="6" fill="#102034"/>
+<circle cx="237.4" cy="241.2" r="19" fill="#7ec6ff"/>
+<circle cx="237.4" cy="241.2" r="6" fill="#102034"/>
+<circle cx="343.2" cy="266.96" r="19" fill="#7ec6ff"/>
+<circle cx="343.2" cy="266.96" r="6" fill="#102034"/>
+<circle cx="341.36" cy="384.72" r="19" fill="#7ec6ff"/>
+<circle cx="341.36" cy="384.72" r="6" fill="#102034"/>
+<circle cx="225.44" cy="404.96" r="19" fill="#7ec6ff"/>
+<circle cx="225.44" cy="404.96" r="6" fill="#102034"/>
+<path d="M638 324 L702.4 241.2" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M702.4 241.2 L808.2 266.96" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M808.2 266.96 L806.36 384.72" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M806.36 384.72 L690.44 404.96" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M690.44 404.96 L638 324" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M638 324L806.36 384.72L702.4 241.2" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="638" cy="324" r="19" fill="#67ddc2"/>
+<circle cx="638" cy="324" r="6" fill="#102034"/>
+<circle cx="702.4" cy="241.2" r="19" fill="#67ddc2"/>
+<circle cx="702.4" cy="241.2" r="6" fill="#102034"/>
+<circle cx="808.2" cy="266.96" r="19" fill="#67ddc2"/>
+<circle cx="808.2" cy="266.96" r="6" fill="#102034"/>
+<circle cx="806.36" cy="384.72" r="19" fill="#67ddc2"/>
+<circle cx="806.36" cy="384.72" r="6" fill="#102034"/>
+<circle cx="690.44" cy="404.96" r="19" fill="#67ddc2"/>
+<circle cx="690.44" cy="404.96" r="6" fill="#102034"/>
+<text x="265" y="212" fill="#7ec6ff" font-size="29" font-weight="650" text-anchor="middle">Provider mode</text>
+<text x="734" y="212" fill="#67ddc2" font-size="29" font-weight="650" text-anchor="middle">Gossip mode</text>
+<text x="266" y="479" fill="#b2c6df" font-size="18" font-weight="450" text-anchor="middle">Weighted updates meet at a round boundary.</text>
+<text x="734" y="479" fill="#b2c6df" font-size="18" font-weight="450" text-anchor="middle">Each peer merges its own model-state view.</text>
+</g>
+</svg>

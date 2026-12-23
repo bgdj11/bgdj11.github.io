@@ -1,17 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
-import { chapters, profile } from '../data/portfolio'
+import { chapters, education, experience, hobbies, profile, projects } from '../data/portfolio'
 import type { SectionId } from '../data/portfolio'
 import { publicAsset } from '../data/assets'
 import { CvAction } from './Resume'
 
-const apps: Record<SectionId, { file: string; icon: string }> = {
-  home: { file: 'about.exe', icon: 'computer' },
-  education: { file: 'education.exe', icon: 'books' },
-  experience: { file: 'experience.exe', icon: 'terminal' },
-  projects: { file: 'projects.exe', icon: 'folder' },
-  'beyond-code': { file: 'hobbies.exe', icon: 'joystick' },
-  contact: { file: 'contact.exe', icon: 'globe' },
+const apps: Record<SectionId, { file: string; icon: string; status: string }> = {
+  home: { file: 'about.exe', icon: 'computer', status: 'A little about me' },
+  education: { file: 'education.exe', icon: 'books', status: `${education.length} institutions` },
+  experience: { file: 'experience.exe', icon: 'terminal', status: `${experience.length} positions` },
+  research: { file: 'research.exe', icon: 'document', status: `${projects.filter(project => project.featured).length} research projects` },
+  projects: { file: 'projects.exe', icon: 'folder', status: `${projects.filter(project => !project.featured).length} projects` },
+  'beyond-code': { file: 'hobbies.exe', icon: 'joystick', status: `${hobbies.length} collections` },
+  contact: { file: 'contact.exe', icon: 'globe', status: `${profile.socials.length} ways to connect` },
 }
 type WindowState = 'open' | 'minimized' | 'closed'
 const initialWindows = () => Object.fromEntries(chapters.map(({ id }) => [id, 'open'])) as Record<SectionId, WindowState>
@@ -80,6 +81,7 @@ function useWindowManager() {
   useEffect(() => {
     const followHash = (event?: HashChangeEvent) => {
       // Detail dialogs own project history and restore their exact scroll position.
+      if (new URL(location.href).searchParams.has('project')) return
       if (event && new URL(event.oldURL).searchParams.get('project') !== new URL(event.newURL).searchParams.get('project')) return
       const id = location.hash.slice(1) as SectionId
       if (id in apps) open(id)
@@ -130,7 +132,7 @@ export function DesktopWindow({ id, children }: { id: SectionId; children: React
   const startDrag = (event: ReactPointerEvent<HTMLElement>) => {
     if (event.button !== 0 || (event.target as HTMLElement).closest('button') || expanded || !matchMedia('(min-width: 901px) and (pointer: fine)').matches) return
     const box = ref.current!.getBoundingClientRect()
-    drag.current = { x: event.clientX, y: event.clientY, left: box.left, top: box.top, width: box.width, offsetX: position.x, offsetY: position.y }
+    drag.current = { x: event.clientX, y: event.clientY, left: box.left, top: box.top, width: Math.max(box.width, ref.current!.scrollWidth), offsetX: position.x, offsetY: position.y }
     event.currentTarget.setPointerCapture(event.pointerId)
     setDragging(true)
   }
@@ -152,17 +154,17 @@ export function DesktopWindow({ id, children }: { id: SectionId; children: React
       <div className="window-controls">
         <button onClick={() => desktop.hide(id, 'minimized')} aria-label={`Minimize ${apps[id].file}`} title="Minimize"><span className="control-minimize" /></button>
         <button onClick={maximize} aria-label={`${expanded ? 'Restore' : 'Maximize'} ${apps[id].file}`} title={expanded ? 'Restore size' : 'Maximize'}><span className={expanded ? 'control-restore' : 'control-maximize'} /></button>
-        <button className="window-close" onClick={() => desktop.hide(id, 'closed')} aria-label={`Close ${apps[id].file}`} title="Close"><span className="control-close">×</span></button>
+        <button className="window-close" onClick={() => desktop.hide(id, 'closed')} aria-label={`Close ${apps[id].file}`} title="Close"><span className="control-close" aria-hidden="true" /></button>
       </div>
     </header>
     <div className="window-content">{children}</div>
-    <div className="window-statusbar" aria-hidden="true"><span>{id === 'home' ? 'A little about me' : id === 'contact' ? 'Let’s make something interesting.' : 'Click an item to explore'}</span><span className="resize-grip">◢</span></div>
+    <div className="window-statusbar">{apps[id].status}</div>
   </section>
 }
 
 export function PortraitWindow({ children }: { children: ReactNode }) {
   const [visible, setVisible] = useState(true)
-  return visible ? <div className="portrait-window"><div className="window-titlebar"><DesktopIcon name="image" /><span className="window-filename">bogdan.jpg</span><div className="window-controls"><button className="window-close" onClick={() => setVisible(false)} aria-label="Close portrait"><span className="control-close">×</span></button></div></div>{children}</div>
+  return visible ? <div className="portrait-window"><div className="window-titlebar"><DesktopIcon name="image" /><span className="window-filename">bogdan.jpg</span><div className="window-controls"><button className="window-close" onClick={() => setVisible(false)} aria-label="Close portrait"><span className="control-close" aria-hidden="true" /></button></div></div>{children}</div>
     : <button className="portrait-reopen" onClick={() => setVisible(true)}><DesktopIcon name="image" />Open bogdan.jpg</button>
 }
 
@@ -185,7 +187,10 @@ export function DesktopTaskbar() {
     </div>}
     <button className={`start-button${menu ? ' is-pressed' : ''}`} ref={start} aria-expanded={menu} aria-controls="start-menu" onClick={() => setMenu(!menu)}><span className="start-symbol" aria-hidden="true"><i /><i /><i /><i /></span>Start</button>
     <div className="taskbar-windows" aria-label="Running applications">{chapters.filter(({ id }) => desktop.windows[id] !== 'closed').map(({ id }) =>
-      <button key={id} className={`taskbar-app${desktop.active === id && desktop.windows[id] === 'open' ? ' is-active' : ''}${desktop.windows[id] === 'minimized' ? ' is-minimized' : ''}`} aria-label={`Show ${apps[id].file}`} onClick={() => desktop.open(id)}><DesktopIcon name={apps[id].icon} /><span>{apps[id].file}</span></button>)}</div>
+      <button key={id} className={`taskbar-app${desktop.active === id && desktop.windows[id] === 'open' ? ' is-active' : ''}${desktop.windows[id] === 'minimized' ? ' is-minimized' : ''}`} aria-label={`Show ${apps[id].file}`} title={apps[id].file} onClick={() => desktop.open(id)}>
+        <DesktopIcon name={apps[id].icon} />
+        <span>{apps[id].file.replace(/\.exe$/, '')}<span className="file-extension">.exe</span></span>
+      </button>)}</div>
     <div className="taskbar-tray"><span className="online-dot" title="Welcome to my personal universe" /><time dateTime={time.toISOString()}>{time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</time></div>
     <button className="show-desktop" title={desktop.exploring ? 'Back to portfolio' : 'Show desktop'} aria-label={desktop.exploring ? 'Restore windows' : 'Show desktop'} aria-pressed={desktop.exploring} onClick={desktop.toggleExploration} />
   </div>
@@ -195,9 +200,9 @@ export function PlanetExplorer() {
   const { exploring, toggleExploration } = useDesktop()
   return <aside className="planet-explorer" aria-label="Planet exploration">
     {exploring && <p>Scroll to explore.<br />Drag a planet to rotate it.</p>}
-    <button className="planet-explorer-toggle" onClick={toggleExploration} aria-pressed={exploring}>
+    <button className="planet-explorer-toggle" title={exploring ? 'Back to portfolio' : 'Explore the planets'} onClick={toggleExploration} aria-pressed={exploring}>
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="6" /><ellipse cx="12" cy="12" rx="11" ry="3" transform="rotate(-30 12 12)" /></svg>
-      {exploring ? 'Back to portfolio' : 'Explore the planets'}
+      <span>{exploring ? 'Back to portfolio' : 'Explore the planets'}</span>
     </button>
   </aside>
 }

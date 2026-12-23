@@ -1,6 +1,6 @@
 # A Personal Universe — Bogdan Đukić
 
-A React + TypeScript + Vite portfolio with an interactive procedural pixel-art universe. Six content sections share one continuous flight past six celestial bodies.
+A React + TypeScript + Vite portfolio with seven content windows and an interactive procedural pixel-art universe.
 
 ## Run
 
@@ -27,13 +27,13 @@ npm run preview
 
 ## Portfolio content
 
-The interface opens as a retro desktop. All six content windows start open: About, Education and Experience side by side, Projects across the full workspace width, then compact Hobbies and Contact windows side by side. Desktop shortcuts and the taskbar reopen windows; there is no separate header navigation. A seventh desktop shortcut opens the CV in its PDF dialog. Title bars support mouse dragging on wider screens, minimizing, closing, and expanding to the workspace width. Double-clicking a title bar also expands it. The Start menu restores all windows or resets their positions; the small button at the far right of the taskbar shows the planetary desktop and restores the previous windows.
+The retro desktop opens with About and Research Projects side by side on wide screens. Education and Experience follow, then Projects, Hobbies and Contact. Shortcuts and the taskbar reopen windows. Another shortcut opens the CV. Window controls support dragging, minimizing, closing and maximizing.
 
-The page remains a normal scrollable document: wheel scrolling over an open window still moves the procedural camera, and exposed planets remain interactive. On narrow screens windows stack, dragging is disabled, and the seven shortcuts form two rows of up to four icons. On short desktop screens the sidebar scrolls so every shortcut remains reachable. Projects shows the complete collection immediately, with two compact featured cards, a three-column archive on wider screens, and the existing category filters. All original entry data, detail dialogs, project URLs, galleries, social destinations, and the resume are retained.
+Research Projects features Visual Scene Understanding and Photometric Stereo. Projects starts with Botanica Algorithmica and the two course labs. On narrow screens windows stack and shortcuts wrap into two rows.
 
-`src/components/Desktop.tsx` owns window state and desktop controls; `WorldSection.tsx` places existing content inside that window shell. `src/styles/desktop.css` supplies the desktop presentation, with local Pixelify Sans for interface labels, Press Start 2P headings, and Inter body copy. Desktop icons are copied from the supplied retro computer pack; the mapping is documented in `public/media/desktop/SOURCES.md`. The shared `SpaceScene` and planet renderers are unchanged.
+`src/components/Desktop.tsx` owns window state and desktop controls; `WorldSection.tsx` places existing content inside that window shell. Desktop icons are copied from the supplied retro computer pack; the mapping is documented in `public/media/desktop/SOURCES.md`. The shared `SpaceScene` and planet renderers are unchanged.
 
-Home, Education, Experience, Projects, Beyond Code and Contact have semantic headings, persistent navigation, smooth anchors and active-section tracking. Featured Work uses compact two-column cards with a small image and summary inside one frame. More Work uses a denser three-column thumbnail grid. Whole cards open details; both grids collapse on smaller screens. Education, experience, projects and hobbies share accessible detail dialogs. Every CV button opens the same in-page PDF window, with a persistent download action. Resume availability is verified before enabling the controls.
+Project cards open centered case studies. Escape or Back restores the originating card and Forward reopens it. Deep links such as `?project=visual-reasoning#research` also work on reload. Figures and PDFs open in compact in-page viewers. Reports and the CV scroll continuously with zoom and selectable text; slide decks are already open inside Research Materials with navigation. The About window includes a direct View CV button.
 
 The app is self-contained: profile images are bundled from `src/assets/profile/`, with no build imports from the root design-asset folders. `src/components/Resume.tsx` owns shared CV state and actions; `ResumeDialog.tsx` opens the accessible modal and lazily loads the existing PDF renderer.
 
@@ -41,16 +41,16 @@ Edit `src/data/portfolio.ts` to update:
 
 - `profile`: introduction, portrait, social URLs and resume settings. Put the actual PDF at `public/Bogdan_Dukic_CV.pdf`, or configure another path.
 - `education`, `experience`, `hobbies`: entries and expandable details.
-- `projects`: featured status, ordering, categories, descriptions, contribution, technologies, media and verified links.
-- `chapters`: labels, headings and theme mapping for the six content sections.
+- `src/data/projects.ts` imports the standalone `photometric-stereo.ts`, `animation-lab.ts` and `shapes-lab.ts` project profiles.
+- `chapters` defines navigation, headings and themes for all seven windows.
 
 Missing photographs and screenshots use framed placeholders. See [CONTENT_GUIDE.md](CONTENT_GUIDE.md) for local asset paths, image sizing, galleries, GIF/video previews, detail blocks, favorites and the PDF resume.
 
 ## Visual system
 
-`src/styles/tokens.css` defines the underlying design tokens; `src/styles/desktop.css` adds teal window frames, raised title-bar controls, inset records, desktop shortcuts, and the taskbar. Headings use Press Start 2P, desktop labels use Pixelify Sans, and paragraphs use Inter. Fonts are locally bundled with licenses in `public/font-licenses/`.
+`src/styles/tokens.css` defines shared colors and fonts. `src/styles/desktop.css` styles the flat navy frames, title bars, status bars, black content areas, desktop shortcuts and taskbar. `src/styles/project-studies.css` controls cards and case studies. Sora sets headings, DM Sans sets body text and controls, and IBM Plex Mono sets the window titles and taskbar filenames. Fonts are locally bundled with licenses in `public/font-licenses/`.
 
-The desktop uses a two-column workspace with a centered About window, paired Education and Experience windows, a full-width Projects window, and paired Hobbies and Contact windows. On tablets and phones, windows stack into one column. Text remains a normal DOM layer above the scene; scrolling never draws, rotates, or scales it with the camera. Transparent gaps pass pointer input to the planetary background.
+A narrower About window sits to the left of Research Projects. Smaller screens stack the windows. Transparent gaps pass pointer input to the planetary background.
 
 `WorldSection` provides the chapter heading, description, body, and optional footer/aside inside `DesktopWindow`. The shared `SpaceScene` is mounted once by `App`. Detail dialogs retain their independently scrollable content and nearly full-screen mobile layouts.
 
@@ -75,7 +75,7 @@ The shared scheduler limits animation to 24 frames per second. One viewport-size
 
 Seeds come from `crypto.getRandomValues` once per page load, preserving each generated planet through navigation, resizing and React StrictMode. Reloading varies coordinated colour families, continent scale, land coverage, clouds, polar ice, crater density, plate fractures, gas bands and storms. Opening and final terrestrial worlds always receive different palette families. Sizes vary within 87–113% of their base values; axial tilt, spin, ring presence/width/colour and zero to two moons also vary. The opening planet retains its rings. Traits are sampled once and textures are baked once: no new randomness is introduced during animation. Planet classes and flight-path coordinates remain fixed so this variety does not alter the continuous camera movement.
 
-Hidden documents unsubscribe from animation. Reduced motion freezes automatic rotation, inertia, pointer parallax and the scroll camera, while deliberate drag/keyboard rotation still works. Preference changes take effect without reloading. Resize and content observers keep the camera range current after project filtering. Listeners, pointer capture and scheduler subscriptions are cleaned up on unmount.
+Hidden documents unsubscribe from animation. Reduced motion freezes automatic rotation, inertia, pointer parallax and the scroll camera, while deliberate drag/keyboard rotation still works. Preference changes take effect without reloading. Resize and content observers keep the camera range current as windows open and close. Listeners, pointer capture and scheduler subscriptions are cleaned up on unmount.
 
 If canvas rendering is unavailable, the portfolio content remains usable against a dark background.
 
@@ -83,13 +83,13 @@ If canvas rendering is unavailable, the portfolio content remains usable against
 
 Hobby pages live in `src/data/hobbies.ts`, with shared journal, album and photo-viewer components in `src/components/HobbyDetail.tsx` and styling in `src/styles/hobbies.css`. Personal stories alternate with albums instead of tags and timeline lists. Fishing and basketball each have two albums; board games feature the collection alongside game-night photos. Add or reorder album items in the data file. Gallery arrows sit over the media; clicking a photograph opens its larger view.
 
-Deployable photographs, thumbnails, video posters and clips are in `public/media/hobbies/`. Photographs are WebP copies of the originals in the repository's `images/` directory. `HobbyVideo.tsx` shows a large central play button, preloads metadata for the selected clip, then enables native controls on playback. Clips use fast-start MP4 containers, pause when out of view and stop when changing slides. The childhood basketball video is the updated 11-second clip. Asset origins are recorded in `public/media/hobbies/SOURCES.md`; the originals are not needed by the build.
+Deployable photographs, thumbnails, video posters and clips are in `public/media/hobbies/`. Photographs are WebP copies of the originals in the repository's `images/` directory. `VideoPlayer.tsx` shows a large central play button, preloads metadata for the selected clip, then enables native controls on playback. Clips use fast-start MP4 containers, pause when out of view and stop when changing slides. The childhood basketball video is the updated 11-second clip. Asset origins are recorded in `public/media/hobbies/SOURCES.md`; the originals are not needed by the build.
 
 Video game favorites are a curated list, with locally stored official Steam artwork. The Steam icon and library link point to Bogdan's profile. There is no live library import: the public games listing required sign-in when checked, and the static site does not contain a Steam API key or depend on a Steam request to render.
 
 Run `npm run build` for TypeScript and the production bundle. Local browser checks and screenshots live in ignored `.qa/`; their Playwright tooling is outside the application in `../.tools/qa/`.
 
-The version-two checks cover the continuous canvas, actual two-axis mouse rotation, keyboard/reset behavior, scroll camera, normal wheel scrolling, reduced motion, hidden-document event handling, stable seeds on resize, fresh seeds on reload and mobile/desktop layouts. The portfolio checks cover navigation, filters, dialogs, focus restoration and automated accessibility. A controlled visibility event in headless Chrome checks lifecycle code; it does not simulate an actual operating-system background tab.
+The version-two checks cover the continuous canvas, actual two-axis mouse rotation, keyboard/reset behavior, scroll camera, normal wheel scrolling, reduced motion, hidden-document event handling, stable seeds on resize, fresh seeds on reload and mobile/desktop layouts. The portfolio checks cover navigation, project history, dialogs, focus restoration and automated accessibility. A controlled visibility event in headless Chrome checks lifecycle code; it does not simulate an actual operating-system background tab.
 
 ## GitHub Pages deployment
 

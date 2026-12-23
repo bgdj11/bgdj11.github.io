@@ -1,1 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="690" viewBox="0 0 1000 690" role="img"><title>BunHub: application and integration boundaries</title><desc>Implemented components — architecture illustration, not a deployment benchmark</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#92c5dc"/></marker></defs><rect width="1000" height="690" fill="#0b151d"/><g font-family="Arial,Helvetica,sans-serif"><text x="32" y="45" fill="#e7eee9" font-size="30">BunHub: application and integration boundaries</text><text x="32" y="80" fill="#b6c8cd" font-size="20">Implemented components — architecture illustration, not a deployment benchmark</text><rect x="32" y="135" width="250" height="120" rx="6" fill="#172831" stroke="#92c5dc" stroke-width="2"/><text x="52" y="169" fill="#92c5dc" font-size="23">Angular interface</text><text x="52" y="202" fill="#e7eee9" font-size="20">Posts, maps and chat</text><text x="52" y="230" fill="#e7eee9" font-size="20">HTTP + WebSocket</text><rect x="325" y="115" width="355" height="380" rx="8" fill="#101e26" stroke="#3d5660" stroke-width="2"/><text x="345" y="147" fill="#b6c8cd" font-size="20">SPRING BOOT APPLICATION</text><rect x="345" y="175" width="315" height="120" rx="6" fill="#172831" stroke="#aacba4" stroke-width="2"/><text x="365" y="209" fill="#aacba4" font-size="23">Application services</text><text x="365" y="242" fill="#e7eee9" font-size="20">JWT / domain operations</text><text x="365" y="270" fill="#e7eee9" font-size="20">Posts, follows, chat</text><rect x="345" y="352" width="315" height="110" rx="6" fill="#172831" stroke="#aacba4" stroke-width="2"/><text x="365" y="386" fill="#aacba4" font-size="23">Caches + scheduled work</text><text x="365" y="419" fill="#e7eee9" font-size="20">Trends / Ehcache</text><text x="365" y="447" fill="#e7eee9" font-size="20">Image maintenance</text><path d="M502 295V345" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><rect x="745" y="135" width="223" height="120" rx="6" fill="#172831" stroke="#dec68b" stroke-width="2"/><text x="765" y="169" fill="#dec68b" font-size="23">PostgreSQL</text><text x="765" y="202" fill="#e7eee9" font-size="20">Persistent domain</text><text x="765" y="230" fill="#e7eee9" font-size="20">and chat state</text><path d="M282 200H338" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><path d="M660 220H738" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><rect x="745" y="365" width="223" height="120" rx="6" fill="#172831" stroke="#92c5dc" stroke-width="2"/><text x="765" y="399" fill="#92c5dc" font-size="23">Monitoring</text><text x="765" y="432" fill="#e7eee9" font-size="20">Micrometer</text><text x="765" y="460" fill="#e7eee9" font-size="20">Prometheus</text><path d="M660 245H710V425H738" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><rect x="32" y="365" width="250" height="120" rx="6" fill="#172831" stroke="#dec68b" stroke-width="2"/><text x="52" y="399" fill="#dec68b" font-size="23">RabbitMQ</text><text x="52" y="432" fill="#e7eee9" font-size="20">Care locations in</text><text x="52" y="460" fill="#e7eee9" font-size="20">Promotions out</text><path d="M282 410H305V275H338" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-start="url(#arrow)" marker-end="url(#arrow)"/><rect x="32" y="548" width="430" height="100" rx="6" fill="#172831" stroke="#dec68b" stroke-width="2"/><text x="52" y="582" fill="#dec68b" font-size="23">Separate educational queue service</text><text x="52" y="615" fill="#e7eee9" font-size="20">In-memory FIFO → scheduled location poll</text><path d="M462 590H502V470" fill="none" stroke="#92c5dc" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow)"/><text x="540" y="570" fill="#b6c8cd" font-size="21">WebSocket delivery is broadcast;</text><text x="540" y="603" fill="#b6c8cd" font-size="21">recipient isolation is incomplete.</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" role="img">
+<title>BunHub application and integrations</title>
+<desc>Clients use Spring Boot for posts and chat. The service stores records in PostgreSQL and exchanges integration messages over RabbitMQ.</desc>
+<defs>
+<marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto-start-reverse">
+<path d="M0 0L10 5L0 10Z" fill="#bdcde3"/>
+</marker>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+<circle cx="1" cy="1" r="1" fill="#27394e"/>
+</pattern>
+</defs>
+<rect width="100%" height="100%" fill="#0c1523"/>
+<rect width="100%" height="100%" fill="url(#grid)"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="44" y="67" fill="#eaf2ff" font-size="40" font-weight="650" text-anchor="start">BunHub application &amp; integrations</text>
+<text x="46" y="108" fill="#b2c6df" font-size="22" font-weight="450" text-anchor="start">Photo posts, conversations and nearby rabbit-care locations.</text>
+<path d="M44 137H956" stroke="#ffac94" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="45" y="200" width="244" height="85" rx="14" fill="#142235" stroke="#ffac94" stroke-width="2"/>
+<text x="167" y="236" fill="#eaf2ff" font-size="26" font-weight="650" text-anchor="middle">Angular</text>
+<text x="167" y="264" fill="#b2c6df" font-size="17" font-weight="450" text-anchor="middle">feed · chat · map</text>
+<rect x="377" y="200" width="245" height="85" rx="14" fill="#142235" stroke="#7ec6ff" stroke-width="2"/>
+<text x="499.5" y="236" fill="#eaf2ff" font-size="26" font-weight="650" text-anchor="middle">Spring Boot</text>
+<text x="499.5" y="264" fill="#b2c6df" font-size="17" font-weight="450" text-anchor="middle">application services</text>
+<rect x="710" y="200" width="245" height="85" rx="14" fill="#142235" stroke="#67ddc2" stroke-width="2"/>
+<text x="832.5" y="236" fill="#eaf2ff" font-size="26" font-weight="650" text-anchor="middle">PostgreSQL</text>
+<text x="832.5" y="264" fill="#b2c6df" font-size="17" font-weight="450" text-anchor="middle">social &amp; location data</text>
+<path d="M294 242H370" stroke="#ffac94" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+<path d="M626 242H702" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+<path d="M500 289V365" stroke="#ffd189" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-start="url(#tip)" marker-end="url(#tip)"/>
+<rect x="377" y="374" width="245" height="85" rx="14" fill="#142235" stroke="#ffd189" stroke-width="2"/>
+<text x="499.5" y="410" fill="#eaf2ff" font-size="26" font-weight="650" text-anchor="middle">RabbitMQ</text>
+<text x="499.5" y="438" fill="#b2c6df" font-size="17" font-weight="450" text-anchor="middle">integration messages</text>
+<rect x="45" y="374" width="244" height="85" rx="14" fill="#142235" stroke="#67ddc2" stroke-width="2"/>
+<text x="167" y="410" fill="#eaf2ff" font-size="26" font-weight="650" text-anchor="middle">Care locations</text>
+<text x="167" y="438" fill="#b2c6df" font-size="17" font-weight="450" text-anchor="middle">location publisher</text>
+<rect x="710" y="374" width="245" height="85" rx="14" fill="#142235" stroke="#ffac94" stroke-width="2"/>
+<text x="832.5" y="410" fill="#eaf2ff" font-size="26" font-weight="650" text-anchor="middle">Ad agencies</text>
+<text x="832.5" y="438" fill="#b2c6df" font-size="17" font-weight="450" text-anchor="middle">demo consumers</text>
+<path d="M293 417H370" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+<path d="M627 417H702" stroke="#ffac94" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+<text x="46" y="537" fill="#b2c6df" font-size="22" font-weight="450" text-anchor="start">HTTP for requests   ·   WebSocket for chat delivery   ·   RabbitMQ for external services</text>
+</g>
+</svg>
