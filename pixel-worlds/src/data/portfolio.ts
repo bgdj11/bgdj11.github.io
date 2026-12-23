@@ -80,6 +80,7 @@ export interface ProjectChart {
 }
 export interface ProjectSection extends DetailBlock {
   sceneGraphExample?: boolean
+  federatedPipeline?: boolean
   variants?: ProjectSection[]
   gallery?: { slides: { label: string; image: MediaAsset }[] }
   equations?: { tex: string; explanation: string }[]

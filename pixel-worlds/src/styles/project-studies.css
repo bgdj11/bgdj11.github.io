@@ -179,6 +179,52 @@
 .project-profile-header .video-play > span:last-child { font-size: 15px; font-weight: 600; }
 .project-profile-header .play-symbol { width: 54px; height: 54px; border-width: 1px; }
 .project-profile-header .play-symbol svg { width: 28px; height: 28px; }
+.satellite-samples { margin:0; min-width:0; container-type:inline-size; }
+.satellite-samples > div { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px 6px; }
+.satellite-samples img { display:block; width:100%; height:auto; aspect-ratio:1; }
+.satellite-samples span { display:block; margin-top:5px; text-align:center; font-size:13px; line-height:1.25; text-wrap:balance; }
+@container (max-width: 445px) {
+  .satellite-samples > div { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .satellite-samples > div > div { display:flex; align-items:center; gap:6px; }
+  .satellite-samples img { width:clamp(40px,16cqi,64px); }
+  .satellite-samples span { margin:0; font-size:clamp(11px,3.8cqi,13px); text-align:left; overflow-wrap:anywhere; }
+}
+@container (max-width: 264px) {
+  .satellite-samples > div > div { flex-direction:column; }
+  .satellite-samples img { width:64px; }
+  .satellite-samples span { text-align:center; }
+}
+.federated-pipeline { margin:22px 0; padding:clamp(12px,2vw,24px); background:#100b18; border:1px solid var(--desktop-edge); }
+.encoder-steps,.client-split { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:22px; }
+.encoder-steps > div { position:relative; color:#cdb1ed; font:13px/1.5 var(--font-mono); }
+.encoder-steps > div:not(:last-child)::after { content:'→'; position:absolute; right:-14px; top:6px; font-size:19px; }
+.encoder-steps strong { display:block; font:600 15px/1.4 var(--font-body); margin-bottom:3px; color:var(--color-text); }
+.case-section .federated-pipeline #fedavg-hint { max-width:none; border-top:1px solid var(--color-border); padding-top:16px; margin:18px 0 12px; font-size:15px; }
+.client-split { grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.client-split button {
+  display:flex; flex-direction:column; align-items:stretch;
+  padding:12px; text-align:left; color:var(--color-muted); background:#08060c;
+  border:1px solid var(--color-border); font:14px/1.45 var(--font-body);
+}
+.client-split button[aria-pressed="true"] { background:#21172f; color:var(--color-text); border-color:#a97ece; }
+.client-split button:disabled { cursor:default; }
+.client-split button:not(:disabled):hover { border-color:white; }
+.client-split strong::after { content:'+'; float:right; color:var(--color-accent); }
+.client-split [aria-pressed="true"] strong::after { content:'✓'; }
+.client-split span,.client-split small { display:block; }
+.client-split span { color:#e7cb95; margin:3px 0; }
+.client-split small { font-size:13px; color:var(--color-muted); }
+.fedavg-caption,.fedavg-shares { display:flex; justify-content:space-between; gap:3px; font-size:14px; }
+.fedavg-caption { margin:16px 0 7px; flex-wrap:wrap; }
+.fedavg-shares span { padding:8px 0; background:#c6a0eb; color:#130a1c; text-align:center; font:600 13px/1.5 var(--font-mono); }
+.fedavg-shares [data-worker="B"] { background:#8fd8ce; }
+.fedavg-shares [data-worker="C"] { background:#ebcc91; }
+@media(max-width:850px) {
+  .encoder-steps,.client-split { grid-template-columns:1fr; gap:8px; }
+  .encoder-steps strong { display:inline-block; margin-right:8px; }
+  .encoder-steps > div:not(:last-child)::after { content:none; }
+  .fedavg-shares span { font-size:11px; }
+}
 .case-media[data-layout="alongside"] .media-window > img { max-height: min(44dvh, 380px); }
 .project-profile figcaption { font-size: 14px; padding: 8px 0 0; line-height: 1.45; color: var(--color-subtle); }
 .figure-open { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: flex-end; }
@@ -368,14 +414,32 @@
 .project-profile[data-project="space-shooter"] .media-window > img { max-height:650px; }
 .project-profile[data-project="botanica"] .case-media:has(img[src$=".gif"]) { grid-template-columns:1fr; }
 .project-profile[data-project="botanica"] .case-media img[src$=".gif"] { max-height:540px; }
-.project-card[data-project="space-shooter"],.project-card[data-project="classical-vision"] { grid-template-columns: minmax(0,1fr); }
-.project-card[data-project="space-shooter"] .project-preview,.project-card[data-project="classical-vision"] .project-preview { max-width:none; aspect-ratio:16/9; }
 
 .window-research [data-project="photometric-stereo"] .project-preview { aspect-ratio:1.35; grid-template-columns:1fr 1fr; grid-template-rows:1.25fr 1fr; gap:6px; }
 .window-research [data-project="photometric-stereo"] .project-preview img:first-child { grid-column:1/-1; grid-row:1; object-fit:cover; }
 .window-research [data-project="photometric-stereo"] .project-preview img:not(:first-child) { background:#18131f; object-fit:cover; }
 .project-preview video { width:100%; height:100%; object-fit:contain; }
-.project-card[data-project="space-shooter"],.project-card[data-project="classical-vision"] { grid-template-columns:36% minmax(0,1fr); }
+.project-card[data-project="federated-actor-learning"] { border-color:var(--desktop-highlight); }
+.project-card.is-showcase h3 button { text-wrap:balance; }
+.project-card[data-project="federated-actor-learning"] .project-preview {
+  grid-template:repeat(2,minmax(0,1fr)) / repeat(3,minmax(0,1fr));
+  gap:4px;
+  background:#000;
+}
+.project-card[data-project="federated-actor-learning"] .project-preview img { object-fit:cover; }
+@media (min-width: 1000px) {
+  .window-projects .project-card { grid-column:span 2; }
+  .window-projects .project-card:is([data-project="shapes-lab"],[data-project="space-shooter"]) {
+    grid-column:span 3;
+    grid-template-columns:42% minmax(0,1fr);
+    align-content:center;
+  }
+  .window-projects .project-card[data-project="space-shooter"] .project-preview {
+    aspect-ratio:16/10;
+    background:#080610;
+  }
+  .window-projects .project-card[data-project="space-shooter"] .project-preview img { object-fit:contain !important; }
+}
 .project-card[data-project="space-shooter"] .project-preview { aspect-ratio:1; overflow:hidden; }
 .project-card[data-project="space-shooter"] .project-preview img { object-fit:cover !important; }
 .project-profile[data-project="space-shooter"] .case-media { grid-template-columns:repeat(2,minmax(0,1fr)); }

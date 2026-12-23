@@ -1,3 +1,4 @@
+import { federatedLearning } from './federated-learning'
 import { publicAsset } from './assets'
 import { animationLab } from './animation-lab'
 import { shapesLab } from './shapes-lab'
@@ -458,6 +459,7 @@ const rawProjects: Project[] = [
     "cardSummary": "A complete visual reasoning pipeline: CLEVR detector fine-tuning, hybrid YOLO/FastSAM proposals, masks, depth and attributes feed a scene graph that T5-generated programs can query."
   },
   photometricStereo,
+  federatedLearning,
   {
     "id": "botanica",
     "cardSummary": "Procedural plant generation with stochastic rewriting rules. Interactive controls reshape branches, foliage and colors, producing different plants from the same grammar.",
@@ -675,225 +677,451 @@ const rawProjects: Project[] = [
   animationLab,
   shapesLab,
   {
-    "id": "federated-actor-learning",
-    "cardSummary": "A custom actor runtime for distributed model training. Compares coordinator-based aggregation with peer-to-peer gossip and explores how data differences affect learning.",
-    "title": "Federated Actor Learning",
-    "category": "AI",
+    "id": "space-shooter",
+    "cardSummary": "A C++/SFML game with a custom update loop, texture cache, sprite animator, AABB collisions and particle systems. Wave managers, projectiles and timed abilities share those systems.",
+    "title": "Space Shooter",
+    "category": "Games",
+    "collection": "Graphics & Computer Vision",
     "featured": false,
-    "summary": "A custom actor system for federated learning. Workers train locally, then combine updates through a central coordinator or by exchanging state with their peers.",
+    "summary": "A C++ arcade shooter built directly on SFML. I implemented the game loop, entity and wave management, sprite-sheet animator, texture cache, collision handling, weapon timers and two particle systems, with SFML providing the window and rendering primitives.",
     "technologies": [
-      "Python",
-      "Asyncio",
-      "NumPy",
-      "PyTorch",
-      "SQLite",
-      "CRDTs"
+      "C++",
+      "SFML",
+      "Sprite animation",
+      "Collision detection"
     ],
     "media": {
-      "id": "actor-comparison",
-      "src": "/media/projects/diagrams/actor-comparison.svg",
-      "width": 1000,
-      "height": 650,
-      "alt": "Coordinated actor roles compared with decentralized gossip peers",
-      "placeholder": "Coordinated actor roles compared with decentralized gossip peers",
-      "caption": "Architecture comparison based on the implementation.",
+      "id": "space-shooter-cover",
+      "src": "/media/projects/space-shooter/gameplay.gif",
+      "width": 1280,
+      "height": 720,
+      "kind": "gif",
+      "alt": "Screenshot captured from the original Space Shooter game",
+      "placeholder": "Space Shooter screenshot",
       "fit": "contain"
     },
     "details": [],
     "links": [
       {
         "label": "Source on GitHub",
-        "url": "https://github.com/bgdj11/federated-actor-learning"
+        "url": "https://github.com/bgdj11/space-shooter"
       }
     ],
     "caseStudy": [
       {
-        "heading": "Custom Actor Runtime",
+        "heading": "Building the Game on SFML",
+        "navLabel": "Runtime architecture",
         "paragraphs": [
-          "I built a Python actor runtime around asyncio mailboxes, then used it to implement two ways of coordinating federated training. An actor owns its state and processes received messages; ActorRef.tell sends the same application message whether the recipient is in the same process or on another machine.",
-          "Local delivery enqueues the message directly. Remote delivery serializes the target actor ID and message, prefixes the payload with its byte length, and sends it over a reused TCP connection. Send/receive middleware can inspect or transform traffic, while lifecycle hooks start and stop actor-specific tasks."
+          "The application uses a hand-written event/update/draw loop. Window events handle closing and resizing; elapsed frame time is passed into the player, enemies, weapons, animation and effects. Rendering then draws the background, entities and active effects in a deliberate order.",
+          "GameObject supplies shared state and behavior for game entities. Player and enemy classes own their projectiles and effects, while EnemyManager controls which wave is active. The design uses explicit C++ classes and collections, with custom code connecting movement, damage, animation and lifetime."
         ],
-        "navLabel": "Actor runtime",
+        "table": {
+          "caption": "Responsibilities implemented above the SFML primitives.",
+          "columns": [
+            "System",
+            "Responsibility"
+          ],
+          "rows": [
+            [
+              "Main loop",
+              "Events, elapsed time, collision dispatch and rendering order"
+            ],
+            [
+              "GameObject / Player / enemies",
+              "Entity state, movement, health and per-object updates"
+            ],
+            [
+              "SpriteManager / Animator",
+              "Texture reuse and sprite-sheet frame selection"
+            ],
+            [
+              "Collider",
+              "Axis-aligned bounding-box overlap"
+            ],
+            [
+              "EnemyManager",
+              "Wave transitions, enemy collections and asteroid spawning"
+            ],
+            [
+              "ParticleSystem / BigParticleSystem",
+              "Point trails and expanding impact/explosion effects"
+            ]
+          ]
+        },
         "source": {
-          "label": "Remote messaging tests",
-          "url": "https://github.com/bgdj11/federated-actor-learning/blob/6042860bc0c0167eb88237f288006ca5d722a2ce/tests/test_remote_messaging.py"
+          "label": "Game loop and collision dispatch",
+          "url": "https://github.com/bgdj11/space-shooter/blob/main/SpaceShooter/Main.cpp"
         }
       },
       {
-        "heading": "What Each Participant Actually Learns",
-        "navLabel": "Local model",
+        "heading": "Time, Input & Entity Lifetime",
+        "navLabel": "Updates & lifetime",
         "paragraphs": [
-          "EuroSAT satellite images are first passed through a pretrained ResNet18 with its classification head removed. Each image becomes a fixed 512-dimensional feature vector. Federated training updates a NumPy linear softmax classifier on those vectors, rather than retraining the image encoder on every worker.",
-          "Workers receive different class mixtures and synthetic feature shifts: rural classes with haze/noise in region A, urban classes with a color shift in B, and water/agricultural classes with a contrast shift in C. Region D contains all classes without a shift and is used for evaluation. These regions simulate non-identical local data distributions."
+          "Movement multiplies velocity by delta time. Weapon and shield timers advance in seconds, letting an ability distinguish when it may start, how long it remains active and when it can be used again. Player movement is constrained to the current view, and a resize handler maintains the square play-area aspect ratio using viewport margins.",
+          "Projectiles, enemies and explosions have active/status flags. A hit or an expired lifetime marks an object inactive; owning collections remove inactive entries during their update cycle. Shared pointers manage the lifetime of dynamically created enemies, projectiles and effects across the game systems."
+        ],
+        "source": {
+          "label": "Player update, input and ability timers",
+          "url": "https://github.com/bgdj11/space-shooter/blob/main/SpaceShooter/Player.cpp"
+        }
+      },
+      {
+        "heading": "Collisions, Weapons & Wave Control",
+        "navLabel": "Combat systems",
+        "paragraphs": [
+          "Collider compares the separation of two rectangle centers with their combined half-widths and half-heights. Overlap on both axes produces a hit. The collision dispatcher then applies damage, changes projectile or enemy status and spawns the appropriate impact effect.",
+          "Bullets use moving projectile entities, the laser maintains an active beam collider, and the rocket has its own motion and effect logic. Shield activation changes the player state and animation for its active interval. These mechanics share collision and timing code but keep their distinct behavior in separate classes.",
+          "EnemyManager progresses through an introductory formation, a wave containing a boss, and an asteroid stage. Enemy subclasses define movement and firing behavior; the manager handles spawning, updating, removal and transitions as each stage completes."
         ],
         "equations": [
           {
-            "tex": "p(y\\mid x)=\\operatorname{softmax}(xW+b),\\qquad \\mathcal L_k=-\\frac{1}{n_k}\\sum_j\\log p(y_j\\mid x_j)",
-            "explanation": "Each worker performs mini-batch SGD on cross-entropy using its own feature vectors and labels. Model parameters and sample counts travel between participants; the training records stay local."
+            "tex": "|x_a-x_b|<\\frac{w_a+w_b}{2}\\quad\\land\\quad|y_a-y_b|<\\frac{h_a+h_b}{2}",
+            "explanation": "The AABB test used by Collider is inexpensive and easy to share across weapons and enemies. Its rectangular approximation can include transparent corners of a sprite."
           }
         ],
         "source": {
-          "label": "Softmax classifier, SGD and model aggregation",
-          "url": "https://github.com/bgdj11/federated-actor-learning/blob/main/fl/model.py"
+          "label": "Wave progression and enemy management",
+          "url": "https://github.com/bgdj11/space-shooter/blob/main/SpaceShooter/EnemyManager.cpp"
         }
       },
       {
-        "heading": "Coordinated Training",
+        "heading": "Sprite Animation & Custom Particle Effects",
+        "navLabel": "Animation & particles",
         "paragraphs": [
-          "The Provider registers workers and starts a round by sending TrainRequest with the current weights, local training settings and round identifier. Workers train for the requested local epochs and return ModelUpdate messages containing W, b, their sample count and training metrics.",
-          "Once updates for the round are collected, the Provider asks the Aggregator to combine them. The aggregate is evaluated on region D, recorded in SQLite and distributed for the next round. Explicit round IDs keep this control flow separate from messages belonging to other rounds."
+          "SpriteManager keeps loaded textures available for reuse. Animator divides a texture into rows and columns, accumulates delta time, advances the frame after a configurable interval and updates the texture rectangle. Selecting a row lets an entity switch visual state, such as the player shield.",
+          "ParticleSystem stores point particles with position, velocity, color and remaining lifetime, rebuilding an SFML vertex array for drawing. BigParticleSystem gives explosion particles their own size and shrink rate, draws them as outlined circles, and disperses them with randomized velocities.",
+          "Impact and destruction events configure those same primitives with different particle counts, colors, sizes and speeds. A boss explosion layers two bursts, while a projectile impact uses a much smaller burst. The original captures below show these systems working together."
         ],
-        "navLabel": "Coordinated training",
         "media": [
           {
-            "id": "federated-coordinated",
-            "src": "/media/projects/diagrams/coordinated-runtime.svg",
-            "alt": "Coordinated training topology with provider, workers, aggregator and evaluator",
-            "caption": "Coordinated mode: explicit rounds and a dedicated aggregation role. Explanatory diagram based on the source.",
-            "placeholder": "Coordinated training topology with provider, workers, aggregator and evaluator",
+            "id": "space-shooter-gameplay",
+            "src": "/media/projects/space-shooter/gameplay.gif",
+            "width": 900,
+            "height": 506,
+            "poster": "/media/projects/space-shooter/gameplay.gif",
+            "kind": "gif",
+            "alt": "Original Space Shooter gameplay with waves and weapon effects",
+            "placeholder": "Original Space Shooter gameplay with waves and weapon effects",
             "fit": "contain",
-            "width": 1000,
-            "height": 650
-          }
-        ],
-        "equations": [
-          {
-            "tex": "\\theta^{(t+1)}=\\sum_{k\\in S_t}\\frac{n_k}{\\sum_{j\\in S_t}n_j}\\,\\theta_k^{(t+1)}",
-            "explanation": "FedAvg weights each local model by the number of training examples at that worker. Both W and b are averaged, so a worker with twice as many examples has twice the weight."
+            "caption": "Original gameplay recording: enemy waves and weapon effects."
           },
           {
-            "tex": "\\mathcal L_k^{\\mathrm{prox}}=\\mathcal L_k+\\frac{\\mu}{2}\\|\\theta-\\theta^{(t)}\\|_2^2",
-            "explanation": "With mu greater than zero, FedProx penalizes local drift away from the model received at the start of the round. With mu equal to zero, the worker uses ordinary local SGD."
-          }
-        ]
-      },
-      {
-        "heading": "Asynchronous Gossip & CRDT State",
-        "paragraphs": [
-          "In the second design, every peer runs its own training and gossip tasks. Seed endpoints bootstrap discovery; join messages and peer information carried with gossip expand the membership view. There is no Provider deciding when every participant must finish a round.",
-          "After local training, a peer publishes weights and sample count under its own model/<peer-id> key in a last-writer-wins map. Peers exchange and merge this state, then form a sample-weighted aggregate from the most recent model they know for each participant. At any instant, two peers can be training from different, partially stale views.",
-          "Lamport timestamps and replica identifiers give conflicting writes a deterministic order. Tombstones preserve deletions during merges, and a positive/negative counter supplies another replicated state primitive. These CRDT rules let repeated and reordered exchanges reconcile state; the statistical convergence of the classifier remains a separate question."
-        ],
-        "navLabel": "Gossip & CRDTs",
-        "media": [
-          {
-            "id": "federated-gossip",
-            "src": "/media/projects/diagrams/gossip-runtime.svg",
-            "alt": "Three peers exchanging model state without a central coordinator",
-            "caption": "Gossip mode: peers merge state and maintain local aggregates. Explanatory diagram, not a runtime trace.",
-            "placeholder": "Three peers exchanging model state without a central coordinator",
-            "fit": "contain",
-            "width": 1000,
-            "height": 650
+            "id": "space-shooter-combat",
+            "src": "/media/projects/space-shooter/combat.gif",
+            "width": 900,
+            "height": 506,
+            "poster": "/media/projects/space-shooter/combat-poster.webp",
+            "kind": "gif",
+            "alt": "Space Shooter combat recording showing projectiles and effects",
+            "caption": "Original second gameplay recording, optimized as animated WebP. Enemy waves, projectiles and impact effects are rendered by the desktop game.",
+            "placeholder": "Space Shooter combat recording showing projectiles and effects",
+            "fit": "contain"
           }
         ],
         "source": {
-          "label": "Peer training and state exchange",
-          "url": "https://github.com/bgdj11/federated-actor-learning/blob/6042860bc0c0167eb88237f288006ca5d722a2ce/fl/gossip_peer.py"
-        }
-      },
-      {
-        "heading": "Persistence & Recovery",
-        "paragraphs": [
-          "SQLite persists coordinated round records, evaluation metrics and gossip snapshots. A peer can restore its replicated map and counter after restarting instead of beginning with an empty local view. WAL mode supports the storage workflow alongside ongoing training.",
-          "A Supervisor sends periodic HealthPing messages and expects HealthAck responses. Repeated missed acknowledgements trigger an actor restart inside the live Python process. This covers actor lifecycle recovery; a stopped operating-system process still needs an external restart."
-        ],
-        "navLabel": "Recovery",
-        "source": {
-          "label": "Persistence test cases",
-          "url": "https://github.com/bgdj11/federated-actor-learning/blob/6042860bc0c0167eb88237f288006ca5d722a2ce/tests/test_persistence.py"
-        }
-      },
-      {
-        "heading": "Verification & Coordination Trade-offs",
-        "paragraphs": [
-          "The two modes expose different engineering choices: coordinated rounds make completion, aggregation and evaluation easy to follow; gossip allows peers to continue independently but requires handling stale views, membership changes and snapshot recovery.",
-          "The repository includes unit and integration cases for actor delivery, remote transport, middleware, supervision, CRDT merges, persistence and cross-process gossip. The plots below inspect the input distributions; they are not a benchmark claiming that one coordination strategy converges faster."
-        ],
-        "navLabel": "Verification",
-        "source": {
-          "label": "Gossip integration test",
-          "url": "https://github.com/bgdj11/federated-actor-learning/blob/6042860bc0c0167eb88237f288006ca5d722a2ce/tests/test_gossip_integration.py"
-        }
-      },
-      {
-        "heading": "Experimental Workload: Non-IID Features",
-        "paragraphs": [
-          "The workload is a linear softmax classifier over 512-dimensional ResNet18 features from EuroSAT. Sample-weighted aggregation and optional FedProx exercise the runtime with local learning, rather than serving as a new learning-algorithm claim.",
-          "Regional partitions combine class selection with feature-vector transformations: A has 11,500 samples, B 7,000 and C 8,500. The 27,000-sample D control reuses the underlying feature source, so it is not an independent geographic holdout. “Haze”, “color shift” and “high contrast” describe feature transformations, not edits to satellite photographs.",
-          "The authentic PCA and t-SNE figures use 500 samples per region. They visualize the setup; they are not accuracy or convergence measurements."
-        ],
-        "navLabel": "Non-IID workload",
-        "media": [
-          {
-            "id": "federated-actor-learning-pca",
-            "src": "/media/projects/federated-actor-learning/pca.webp",
-            "width": 989,
-            "height": 790,
-            "poster": "/media/projects/federated-actor-learning/pca-thumb.webp",
-            "alt": "PCA projection of four regional feature groups",
-            "caption": "Saved notebook PCA projection: 2,000 samples across four regions.",
-            "placeholder": "PCA projection of four regional feature groups",
-            "fit": "contain",
-            "shape": "landscape"
-          },
-          {
-            "id": "federated-actor-learning-tsne",
-            "src": "/media/projects/federated-actor-learning/tsne.webp",
-            "width": 989,
-            "height": 790,
-            "poster": "/media/projects/federated-actor-learning/tsne-thumb.webp",
-            "alt": "t-SNE projection of the same sampled regional features",
-            "caption": "t-SNE offers a second view of local neighborhood structure; distances are not an accuracy score.",
-            "placeholder": "t-SNE projection of the same sampled regional features",
-            "fit": "contain",
-            "shape": "landscape"
-          },
-          {
-            "id": "federated-actor-learning-feature-magnitude",
-            "src": "/media/projects/federated-actor-learning/feature-magnitude.webp",
-            "width": 989,
-            "height": 490,
-            "poster": "/media/projects/federated-actor-learning/feature-magnitude-thumb.webp",
-            "alt": "Feature magnitude distributions by region",
-            "caption": "The transformations also change the distribution of feature-vector magnitudes.",
-            "placeholder": "Feature magnitude distributions by region",
-            "fit": "contain",
-            "shape": "landscape"
-          },
-          {
-            "id": "federated-actor-learning-similarity",
-            "src": "/media/projects/federated-actor-learning/similarity.webp",
-            "width": 753,
-            "height": 590,
-            "poster": "/media/projects/federated-actor-learning/similarity-thumb.webp",
-            "alt": "Cosine similarity between regional feature centroids",
-            "caption": "Centroid similarity summarizes regional differences while hiding variation within each group.",
-            "placeholder": "Cosine similarity between regional feature centroids",
-            "fit": "contain",
-            "shape": "landscape"
-          }
-        ],
-        "source": {
-          "label": "Original visualization notebook",
-          "url": "https://github.com/bgdj11/federated-actor-learning/blob/6042860bc0c0167eb88237f288006ca5d722a2ce/notebooks/visualize_domain_shift.ipynb"
+          "label": "Explosion particles, motion and size decay",
+          "url": "https://github.com/bgdj11/space-shooter/blob/main/SpaceShooter/BigParticleSystem.cpp"
         }
       }
     ],
     "cardMedia": {
-      "id": "actor-comparison",
-      "src": "/media/projects/diagrams/actor-cover.svg",
-      "width": 1000,
-      "height": 540,
-      "alt": "Coordinated actor roles compared with decentralized gossip peers",
-      "placeholder": "Coordinated actor roles compared with decentralized gossip peers",
-      "caption": "Architecture comparison based on the implementation.",
+      "id": "space-shooter-cover",
+      "src": "/media/projects/space-shooter/gameplay.gif",
+      "width": 1280,
+      "height": 720,
+      "kind": "gif",
+      "alt": "Screenshot captured from the original Space Shooter game",
+      "placeholder": "Space Shooter screenshot",
       "fit": "contain"
     }
   },
   {
+    "id": "bunhub",
+    "cardSummary": "An Angular and Spring social platform with live chat, maps, cached analytics and RabbitMQ messaging.",
+    "title": "BunHub",
+    "category": "Other",
+    "collection": "AI & Other Projects",
+    "featured": false,
+    "summary": "A full-stack social platform built with Angular, Spring Boot and PostgreSQL. Posts, feeds, geolocation and group chat connect to account activation, transactional data updates, cached analytics, asynchronous integrations and scheduled maintenance.",
+    "technologies": [
+      "Java",
+      "Spring Boot",
+      "Angular",
+      "PostgreSQL",
+      "RabbitMQ",
+      "WebSockets"
+    ],
+    "media": {
+      "id": "bunhub-system",
+      "src": "/media/projects/diagrams/bunhub-system.svg",
+      "width": 1000,
+      "height": 690,
+      "alt": "Angular, Spring application services, PostgreSQL, RabbitMQ and observability with actual connections",
+      "placeholder": "Angular, Spring application services, PostgreSQL, RabbitMQ and observability with actual connections",
+      "caption": "System architecture illustration. The custom in-memory queue is distinct from RabbitMQ.",
+      "fit": "contain"
+    },
+    "details": [],
+    "links": [
+      {
+        "label": "Source on GitHub",
+        "url": "https://github.com/bgdj11/bun-hub"
+      }
+    ],
+    "caseStudy": [
+      {
+        "heading": "A Social Application with Several Connected Systems",
+        "navLabel": "Architecture",
+        "paragraphs": [
+          "BunHub combines a browser application with a Spring Boot backend organized into controllers, services, DTO mappers and repositories. Angular handles the views and client interactions; application services coordinate domain operations; PostgreSQL stores accounts, content, relationships, locations and conversations.",
+          "The application covers registration and email activation, profiles, image posts, follows, a personalized feed, likes and comments, location-based discovery, group chat and administrative views. These features exercise different implementation paths: HTTP requests for durable changes, WebSockets for live delivery, and message queues for external integrations."
+        ],
+        "subsections": [
+          {
+            "heading": "Frontend and API boundary",
+            "paragraphs": [
+              "Feature modules and Angular services consume DTOs from the REST API. Mapping entities to DTOs keeps the public response shape separate from the persistence model and its relationships."
+            ]
+          },
+          {
+            "heading": "Supporting applications",
+            "paragraphs": [
+              "A care-organization app supplies location updates, demonstration advertising apps consume promotional events, and a separate queue-service implements an educational messaging alternative. Monitoring configuration exposes backend metrics."
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Accounts, Activation & Social Relationships",
+        "navLabel": "Accounts & feeds",
+        "paragraphs": [
+          "Registration creates the account and sends an activation link by email. Authentication issues a JWT for subsequent requests, while role checks distinguish regular users and administrative operations. User services also manage profile changes, passwords and last-login timestamps.",
+          "Following a user creates a persisted relationship used to assemble a feed from followed accounts. The dedicated FollowService performs its duplicate check and insertion inside a SERIALIZABLE transaction, after checking the per-user rate limiter. This puts concurrency handling around the database change instead of relying on the browser to prevent repeated clicks."
+        ],
+        "subsections": [
+          {
+            "heading": "Username availability",
+            "paragraphs": [
+              "A normalized-username Bloom filter provides a fast probabilistic precheck. It loads a snapshot on startup or initializes from database usernames, guards access with a read/write lock and saves state on shutdown. A possible match needs database verification; the filter does not replace a uniqueness constraint."
+            ]
+          },
+          {
+            "heading": "Request controls",
+            "paragraphs": [
+              "The project includes controls for repeated login, commenting and following actions. The follow limiter tracks a per-user count and time window in memory, so that state belongs to the running backend instance."
+            ]
+          }
+        ],
+        "source": {
+          "label": "Transactional follows and request limiting",
+          "url": "https://github.com/bgdj11/bun-hub/blob/main/only-buns-be/src/main/java/com/example/onlybunsbe/service/FollowService.java"
+        }
+      },
+      {
+        "heading": "Posts, Images & Location-Based Discovery",
+        "navLabel": "Content & maps",
+        "paragraphs": [
+          "Creating a post accepts structured post data and an uploaded image. ImageService creates the image record, the mapper assembles the post entity, a new location is persisted when needed, and PostService saves the result. The response is mapped back to a DTO and the affected trend caches are invalidated.",
+          "Likes and comments have their own records and timestamps, which also support activity statistics. Post updates check ownership before changing the description. The social feed and public discovery views reuse the same content model rather than maintaining separate copies of posts.",
+          "For nearby discovery, the client sends a latitude, longitude and radius. The service computes Haversine distances and keeps posts within that radius; a second endpoint filters by the visible map bounds. Care locations received from the external organization app form another map layer. The current service filters loaded posts in memory, which makes the spatial logic explicit but leaves indexed database queries as a scaling improvement."
+        ],
+        "source": {
+          "label": "Post creation, mutations and geographic filtering",
+          "url": "https://github.com/bgdj11/bun-hub/blob/main/only-buns-be/src/main/java/com/example/onlybunsbe/service/PostService.java"
+        }
+      },
+      {
+        "heading": "Persisted Conversations with Live Delivery",
+        "navLabel": "Group chat",
+        "paragraphs": [
+          "A group has an administrator, membership records and messages. Creating a group transactionally saves both the group and its administrator membership. Membership stores a join timestamp, allowing history queries to distinguish recent messages before joining from messages received afterward.",
+          "Message submission enters through HTTP: the controller checks the submitted sender membership, saves the message, maps it to a DTO and triggers a WebSocket broadcast. The browser can therefore display new messages immediately while PostgreSQL retains the conversation history across reconnects.",
+          "The current broadcast reaches every open session. Binding the sender to the authenticated principal and scoping delivery and history to authorized members remain necessary improvements before treating these conversations as private."
+        ],
+        "media": [
+          {
+            "id": "bunhub-chat",
+            "src": "/media/projects/diagrams/bunhub-chat.svg",
+            "width": 1000,
+            "height": 650,
+            "alt": "POST membership check and persistence followed by broadcast to all open WebSocket sessions",
+            "placeholder": "POST membership check and persistence followed by broadcast to all open WebSocket sessions",
+            "caption": "Actual message flow, including the broadcast limitation. It is not a diagram of an idealized secure implementation.",
+            "fit": "contain"
+          }
+        ],
+        "source": {
+          "label": "Message persistence and WebSocket delivery",
+          "url": "https://github.com/bgdj11/bun-hub/blob/main/only-buns-be/src/main/java/com/example/onlybunsbe/controller/ChatController.java"
+        }
+      },
+      {
+        "heading": "RabbitMQ Integrations & a Custom Queue Service",
+        "navLabel": "Messaging systems",
+        "paragraphs": [
+          "RabbitMQ separates external integrations from the main application request. Care organizations publish location updates consumed by the backend. Promotional post messages go through a fanout exchange, so each subscribed advertising application receives its own copy of the event.",
+          "The repository also implements a standalone queue service. A ConcurrentHashMap stores named queues and each ConcurrentLinkedDeque supplies FIFO send/receive behavior: producers append at the tail, consumers poll from the head. HTTP endpoints expose creation, deletion, sending, polling and inspection.",
+          "The backend includes a scheduled client that polls the custom location queue every five seconds. This provides a second integration path for studying messaging mechanics. Its queues live in memory and polling removes messages, so the custom service has different persistence and delivery behavior from RabbitMQ."
+        ],
+        "source": {
+          "label": "Named FIFO queues and concurrent storage",
+          "url": "https://github.com/bgdj11/bun-hub/blob/main/queue-service/src/main/java/com/queue_service/queue_service/customqueue/InMemoryMessageQueue.java"
+        }
+      },
+      {
+        "heading": "Transactions, Cache Invalidation & Trend Queries",
+        "navLabel": "Data consistency",
+        "paragraphs": [
+          "Service-level transactions group related database changes, such as saving a new group together with its first membership. Read-only transactions support retrieval paths. DTO mapping defines what leaves those service boundaries, while selected entities use Hibernate/Ehcache caching.",
+          "TrendsService aggregates total posts, posts from the last thirty days, the five most-liked posts from the last week, the ten most-liked posts overall and recent top likers. Repository queries and bounded result pages calculate the rankings; named caches retain the summaries and lists.",
+          "Post, like and comment mutations invalidate the trend caches. That connection matters because a successful write must eventually appear in both the detail view and the derived rankings. These are process-local application/entity caches; they are not described as a distributed cache cluster."
+        ],
+        "source": {
+          "label": "Trend aggregation, caching and invalidation",
+          "url": "https://github.com/bgdj11/bun-hub/blob/main/only-buns-be/src/main/java/com/example/onlybunsbe/service/TrendsService.java"
+        }
+      },
+      {
+        "heading": "Background Maintenance & Observability",
+        "navLabel": "Jobs & monitoring",
+        "paragraphs": [
+          "Scheduled services handle work outside an interactive request: deleting unactivated accounts, compressing older stored images and notifying inactive users with recent activity. The image task runs daily and selects images older than thirty days, keeping maintenance separate from uploading or reading a post.",
+          "Micrometer exposes an active_users gauge backed by recent authenticated activity. A scheduled cleanup expires inactive entries, and Prometheus/Grafana configuration provides a monitoring path. Application logs complement the metrics when following requests through services and integrations.",
+          "The repository includes authentication, application-context and concurrency exercises. In particular, the concurrent follow test needs a final invariant assertion before it can verify race handling. Further testing should cover that invariant together with recipient-scoped chat delivery and database behavior under concurrent updates."
+        ],
+        "source": {
+          "label": "Active-user metric and activity tracking",
+          "url": "https://github.com/bgdj11/bun-hub/blob/main/only-buns-be/src/main/java/com/example/onlybunsbe/infrastructure/monitoring/ActiveUserTracker.java"
+        }
+      }
+    ],
+    "contribution": "Academic team project at the University of Novi Sad.",
+    "cardMedia": {
+      "id": "bunhub-system",
+      "src": "/media/projects/diagrams/bunhub-cover.svg",
+      "width": 1000,
+      "height": 600,
+      "alt": "Angular, Spring application services, PostgreSQL, RabbitMQ and observability with actual connections",
+      "placeholder": "Angular, Spring application services, PostgreSQL, RabbitMQ and observability with actual connections",
+      "caption": "System architecture illustration. The custom in-memory queue is distinct from RabbitMQ.",
+      "fit": "contain"
+    }
+  },
+  {
+    "id": "checkmate",
+    "cardSummary": "A browser extension that checks potential scams against Reddit discussions using semantic search.",
+    "title": "CheckMate",
+    "category": "AI",
+    "collection": "AI & Other Projects",
+    "featured": false,
+    "summary": "A hackathon prototype that pairs a web page with related Reddit discussions to help investigate potential scams.",
+    "contribution": "Backend and AI development lead in a 36-hour team hackathon",
+    "technologies": [
+      "Python",
+      "FastAPI",
+      "FAISS",
+      "Embeddings",
+      "LLMs",
+      "Vue",
+      "Browser extension"
+    ],
+    "media": {
+      "id": "checkmate-pipeline",
+      "src": "/media/projects/diagrams/checkmate-pipeline.svg",
+      "width": 1000,
+      "height": 660,
+      "alt": "Evidence indexing, retrieval, page analysis and API integration",
+      "placeholder": "Evidence indexing, retrieval, page analysis and API integration",
+      "caption": "Architecture illustration, not an observed risk score.",
+      "fit": "contain"
+    },
+    "details": [],
+    "links": [
+      {
+        "label": "Source on GitHub",
+        "url": "https://github.com/bgdj11/YandexAI-hackathon"
+      }
+    ],
+    "caseStudy": [
+      {
+        "heading": "Problem & Contribution",
+        "paragraphs": [
+          "Built during the 36-hour AI Nation hackathon by Reputeo and Yandex, CheckMate combines discussion evidence with web-page content to support scam-risk investigation. I led backend and AI development within the team.",
+          "The backend implements data preparation, embedding search and contextual analysis. The web interface and extension are integration surfaces with different completion states; the extension’s current service worker uses mock responses."
+        ],
+        "navLabel": "Contribution",
+        "media": [
+          {
+            "id": "checkmate-logo",
+            "src": "/media/projects/checkmate/logo.webp",
+            "alt": "Original CheckMate logo",
+            "placeholder": "CheckMate logo",
+            "caption": "Original hackathon project identity.",
+            "fit": "contain",
+            "width": 378,
+            "height": 311
+          }
+        ]
+      },
+      {
+        "heading": "Evidence Index & Semantic Retrieval",
+        "paragraphs": [
+          "Preprocessing filters Reddit discussions and assembles posts with relevant comments into documents. The embedding pipeline uses text-embedding-3-large and a FAISS index; query embeddings retrieve semantically related discussion context rather than requiring exact keyword matches.",
+          "Retrieved records are assembled into the analysis context. This is useful when a website or seller is discussed under varied wording, but retrieval quality still depends on filtering, document construction and coverage of the source discussions."
+        ],
+        "navLabel": "Retrieval",
+        "source": {
+          "label": "Semantic retrieval implementation",
+          "url": "https://github.com/bgdj11/YandexAI-hackathon/blob/7e40f3bbba7e59d25e35c4944d009fcb92b3e50b/backend/embedding/search_embeddings.py"
+        }
+      },
+      {
+        "heading": "Page Signals & LLM Analysis",
+        "paragraphs": [
+          "HTML analysis extracts page text and metadata and applies heuristic signals alongside contextual LLM reasoning. The analysis function sends the query and retrieved evidence to a configured OpenAI-compatible model and requests structured output.",
+          "The function name retained from an earlier implementation mentions Grok; that name alone does not establish the model used by the current configuration. A generated risk assessment is a reasoned prototype output, not a verified fraud label."
+        ],
+        "navLabel": "Analysis",
+        "source": {
+          "label": "Context construction and structured analysis",
+          "url": "https://github.com/bgdj11/YandexAI-hackathon/blob/7e40f3bbba7e59d25e35c4944d009fcb92b3e50b/backend/embedding/llm_analysis.py"
+        }
+      },
+      {
+        "heading": "API, Web & Extension Integration",
+        "paragraphs": [
+          "FastAPI exposes the retrieval and analysis services; Vue supplies the query/results interface. The Manifest V3 extension collects page content and includes popup/content-script messaging.",
+          "In the reviewed service worker, handleAnalyzeUrl calls generateMockAnalyzeHtmlResponse. The real /analyze-html request is commented out. The portfolio therefore treats the extension as an integration prototype, not a deployed live detector."
+        ],
+        "navLabel": "Integration",
+        "source": {
+          "label": "Extension mock mode and pending API call",
+          "url": "https://github.com/bgdj11/YandexAI-hackathon/blob/7e40f3bbba7e59d25e35c4944d009fcb92b3e50b/scam-checker-extension/background/service-worker.js"
+        }
+      },
+      {
+        "heading": "Limitations",
+        "paragraphs": [
+          "No labeled detection benchmark or production deployment is demonstrated by the archived materials. Community discussions can be incomplete or unreliable, page heuristics are not definitive, and retrieved context can still lead to unsupported LLM judgments.",
+          "A next evaluation would compare retrieval relevance and risk judgments against a labeled set, separately from connecting the extension to the live API. No generated UI mockup or fabricated risk-score measurement is presented here."
+        ],
+        "navLabel": "Limits"
+      }
+    ],
+    "cardMedia": {
+      "id": "checkmate-logo",
+      "src": "/media/projects/checkmate/logo.webp",
+      "alt": "Original CheckMate logo",
+      "placeholder": "CheckMate logo",
+      "caption": "Original hackathon project identity.",
+      "fit": "contain",
+      "width": 500,
+      "height": 200
+    }
+  },
+  {
     "id": "vision-studies",
-    "cardSummary": "Classical OpenCV pipelines for object counting in images and gameplay. Combines segmentation, contours and motion tracking to detect objects and count line crossings.",
+    "cardSummary": "OpenCV pipelines that segment objects, track motion and count crossings in gameplay footage.",
     "title": "Classical Computer Vision",
     "category": "Vision",
     "collection": "Graphics & Computer Vision",
@@ -1151,449 +1379,6 @@ const rawProjects: Project[] = [
       "src": "/media/projects/classical-vision/beetle-frames.webp",
       "alt": "Binocular gameplay frames from the moving-character counting experiment",
       "placeholder": "Gameplay counting experiment",
-      "fit": "contain"
-    }
-  },
-  {
-    "id": "checkmate",
-    "cardSummary": "A hackathon browser extension for investigating potential scams. Connects page content with relevant Reddit discussions through semantic search and AI-assisted risk analysis.",
-    "title": "CheckMate",
-    "category": "AI",
-    "collection": "AI & Other Projects",
-    "featured": false,
-    "summary": "A hackathon prototype that pairs a web page with related Reddit discussions to help investigate potential scams.",
-    "contribution": "Backend and AI development lead in a 36-hour team hackathon",
-    "technologies": [
-      "Python",
-      "FastAPI",
-      "FAISS",
-      "Embeddings",
-      "LLMs",
-      "Vue",
-      "Browser extension"
-    ],
-    "media": {
-      "id": "checkmate-pipeline",
-      "src": "/media/projects/diagrams/checkmate-pipeline.svg",
-      "width": 1000,
-      "height": 660,
-      "alt": "Evidence indexing, retrieval, page analysis and API integration",
-      "placeholder": "Evidence indexing, retrieval, page analysis and API integration",
-      "caption": "Architecture illustration, not an observed risk score.",
-      "fit": "contain"
-    },
-    "details": [],
-    "links": [
-      {
-        "label": "Source on GitHub",
-        "url": "https://github.com/bgdj11/YandexAI-hackathon"
-      }
-    ],
-    "caseStudy": [
-      {
-        "heading": "Problem & Contribution",
-        "paragraphs": [
-          "Built during the 36-hour AI Nation hackathon by Reputeo and Yandex, CheckMate combines discussion evidence with web-page content to support scam-risk investigation. I led backend and AI development within the team.",
-          "The backend implements data preparation, embedding search and contextual analysis. The web interface and extension are integration surfaces with different completion states; the extension’s current service worker uses mock responses."
-        ],
-        "navLabel": "Contribution",
-        "media": [
-          {
-            "id": "checkmate-logo",
-            "src": "/media/projects/checkmate/logo.webp",
-            "alt": "Original CheckMate logo",
-            "placeholder": "CheckMate logo",
-            "caption": "Original hackathon project identity.",
-            "fit": "contain",
-            "width": 378,
-            "height": 311
-          }
-        ]
-      },
-      {
-        "heading": "Evidence Index & Semantic Retrieval",
-        "paragraphs": [
-          "Preprocessing filters Reddit discussions and assembles posts with relevant comments into documents. The embedding pipeline uses text-embedding-3-large and a FAISS index; query embeddings retrieve semantically related discussion context rather than requiring exact keyword matches.",
-          "Retrieved records are assembled into the analysis context. This is useful when a website or seller is discussed under varied wording, but retrieval quality still depends on filtering, document construction and coverage of the source discussions."
-        ],
-        "navLabel": "Retrieval",
-        "source": {
-          "label": "Semantic retrieval implementation",
-          "url": "https://github.com/bgdj11/YandexAI-hackathon/blob/7e40f3bbba7e59d25e35c4944d009fcb92b3e50b/backend/embedding/search_embeddings.py"
-        }
-      },
-      {
-        "heading": "Page Signals & LLM Analysis",
-        "paragraphs": [
-          "HTML analysis extracts page text and metadata and applies heuristic signals alongside contextual LLM reasoning. The analysis function sends the query and retrieved evidence to a configured OpenAI-compatible model and requests structured output.",
-          "The function name retained from an earlier implementation mentions Grok; that name alone does not establish the model used by the current configuration. A generated risk assessment is a reasoned prototype output, not a verified fraud label."
-        ],
-        "navLabel": "Analysis",
-        "source": {
-          "label": "Context construction and structured analysis",
-          "url": "https://github.com/bgdj11/YandexAI-hackathon/blob/7e40f3bbba7e59d25e35c4944d009fcb92b3e50b/backend/embedding/llm_analysis.py"
-        }
-      },
-      {
-        "heading": "API, Web & Extension Integration",
-        "paragraphs": [
-          "FastAPI exposes the retrieval and analysis services; Vue supplies the query/results interface. The Manifest V3 extension collects page content and includes popup/content-script messaging.",
-          "In the reviewed service worker, handleAnalyzeUrl calls generateMockAnalyzeHtmlResponse. The real /analyze-html request is commented out. The portfolio therefore treats the extension as an integration prototype, not a deployed live detector."
-        ],
-        "navLabel": "Integration",
-        "source": {
-          "label": "Extension mock mode and pending API call",
-          "url": "https://github.com/bgdj11/YandexAI-hackathon/blob/7e40f3bbba7e59d25e35c4944d009fcb92b3e50b/scam-checker-extension/background/service-worker.js"
-        }
-      },
-      {
-        "heading": "Limitations",
-        "paragraphs": [
-          "No labeled detection benchmark or production deployment is demonstrated by the archived materials. Community discussions can be incomplete or unreliable, page heuristics are not definitive, and retrieved context can still lead to unsupported LLM judgments.",
-          "A next evaluation would compare retrieval relevance and risk judgments against a labeled set, separately from connecting the extension to the live API. No generated UI mockup or fabricated risk-score measurement is presented here."
-        ],
-        "navLabel": "Limits"
-      }
-    ],
-    "cardMedia": {
-      "id": "checkmate-logo",
-      "src": "/media/projects/checkmate/logo.webp",
-      "alt": "Original CheckMate logo",
-      "placeholder": "CheckMate logo",
-      "caption": "Original hackathon project identity.",
-      "fit": "contain",
-      "width": 500,
-      "height": 200
-    }
-  },
-  {
-    "id": "bunhub",
-    "cardSummary": "An Angular/Spring platform covering social feeds, maps and live chat, with PostgreSQL transactions, cached analytics, RabbitMQ integrations, a custom queue service and background jobs.",
-    "title": "BunHub",
-    "category": "Other",
-    "collection": "AI & Other Projects",
-    "featured": false,
-    "summary": "A full-stack social platform built with Angular, Spring Boot and PostgreSQL. Posts, feeds, geolocation and group chat connect to account activation, transactional data updates, cached analytics, asynchronous integrations and scheduled maintenance.",
-    "technologies": [
-      "Java",
-      "Spring Boot",
-      "Angular",
-      "PostgreSQL",
-      "RabbitMQ",
-      "WebSockets"
-    ],
-    "media": {
-      "id": "bunhub-system",
-      "src": "/media/projects/diagrams/bunhub-system.svg",
-      "width": 1000,
-      "height": 690,
-      "alt": "Angular, Spring application services, PostgreSQL, RabbitMQ and observability with actual connections",
-      "placeholder": "Angular, Spring application services, PostgreSQL, RabbitMQ and observability with actual connections",
-      "caption": "System architecture illustration. The custom in-memory queue is distinct from RabbitMQ.",
-      "fit": "contain"
-    },
-    "details": [],
-    "links": [
-      {
-        "label": "Source on GitHub",
-        "url": "https://github.com/bgdj11/bun-hub"
-      }
-    ],
-    "caseStudy": [
-      {
-        "heading": "A Social Application with Several Connected Systems",
-        "navLabel": "Architecture",
-        "paragraphs": [
-          "BunHub combines a browser application with a Spring Boot backend organized into controllers, services, DTO mappers and repositories. Angular handles the views and client interactions; application services coordinate domain operations; PostgreSQL stores accounts, content, relationships, locations and conversations.",
-          "The application covers registration and email activation, profiles, image posts, follows, a personalized feed, likes and comments, location-based discovery, group chat and administrative views. These features exercise different implementation paths: HTTP requests for durable changes, WebSockets for live delivery, and message queues for external integrations."
-        ],
-        "subsections": [
-          {
-            "heading": "Frontend and API boundary",
-            "paragraphs": [
-              "Feature modules and Angular services consume DTOs from the REST API. Mapping entities to DTOs keeps the public response shape separate from the persistence model and its relationships."
-            ]
-          },
-          {
-            "heading": "Supporting applications",
-            "paragraphs": [
-              "A care-organization app supplies location updates, demonstration advertising apps consume promotional events, and a separate queue-service implements an educational messaging alternative. Monitoring configuration exposes backend metrics."
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "Accounts, Activation & Social Relationships",
-        "navLabel": "Accounts & feeds",
-        "paragraphs": [
-          "Registration creates the account and sends an activation link by email. Authentication issues a JWT for subsequent requests, while role checks distinguish regular users and administrative operations. User services also manage profile changes, passwords and last-login timestamps.",
-          "Following a user creates a persisted relationship used to assemble a feed from followed accounts. The dedicated FollowService performs its duplicate check and insertion inside a SERIALIZABLE transaction, after checking the per-user rate limiter. This puts concurrency handling around the database change instead of relying on the browser to prevent repeated clicks."
-        ],
-        "subsections": [
-          {
-            "heading": "Username availability",
-            "paragraphs": [
-              "A normalized-username Bloom filter provides a fast probabilistic precheck. It loads a snapshot on startup or initializes from database usernames, guards access with a read/write lock and saves state on shutdown. A possible match needs database verification; the filter does not replace a uniqueness constraint."
-            ]
-          },
-          {
-            "heading": "Request controls",
-            "paragraphs": [
-              "The project includes controls for repeated login, commenting and following actions. The follow limiter tracks a per-user count and time window in memory, so that state belongs to the running backend instance."
-            ]
-          }
-        ],
-        "source": {
-          "label": "Transactional follows and request limiting",
-          "url": "https://github.com/bgdj11/bun-hub/blob/main/only-buns-be/src/main/java/com/example/onlybunsbe/service/FollowService.java"
-        }
-      },
-      {
-        "heading": "Posts, Images & Location-Based Discovery",
-        "navLabel": "Content & maps",
-        "paragraphs": [
-          "Creating a post accepts structured post data and an uploaded image. ImageService creates the image record, the mapper assembles the post entity, a new location is persisted when needed, and PostService saves the result. The response is mapped back to a DTO and the affected trend caches are invalidated.",
-          "Likes and comments have their own records and timestamps, which also support activity statistics. Post updates check ownership before changing the description. The social feed and public discovery views reuse the same content model rather than maintaining separate copies of posts.",
-          "For nearby discovery, the client sends a latitude, longitude and radius. The service computes Haversine distances and keeps posts within that radius; a second endpoint filters by the visible map bounds. Care locations received from the external organization app form another map layer. The current service filters loaded posts in memory, which makes the spatial logic explicit but leaves indexed database queries as a scaling improvement."
-        ],
-        "source": {
-          "label": "Post creation, mutations and geographic filtering",
-          "url": "https://github.com/bgdj11/bun-hub/blob/main/only-buns-be/src/main/java/com/example/onlybunsbe/service/PostService.java"
-        }
-      },
-      {
-        "heading": "Persisted Conversations with Live Delivery",
-        "navLabel": "Group chat",
-        "paragraphs": [
-          "A group has an administrator, membership records and messages. Creating a group transactionally saves both the group and its administrator membership. Membership stores a join timestamp, allowing history queries to distinguish recent messages before joining from messages received afterward.",
-          "Message submission enters through HTTP: the controller checks the submitted sender membership, saves the message, maps it to a DTO and triggers a WebSocket broadcast. The browser can therefore display new messages immediately while PostgreSQL retains the conversation history across reconnects.",
-          "The current broadcast reaches every open session. Binding the sender to the authenticated principal and scoping delivery and history to authorized members remain necessary improvements before treating these conversations as private."
-        ],
-        "media": [
-          {
-            "id": "bunhub-chat",
-            "src": "/media/projects/diagrams/bunhub-chat.svg",
-            "width": 1000,
-            "height": 650,
-            "alt": "POST membership check and persistence followed by broadcast to all open WebSocket sessions",
-            "placeholder": "POST membership check and persistence followed by broadcast to all open WebSocket sessions",
-            "caption": "Actual message flow, including the broadcast limitation. It is not a diagram of an idealized secure implementation.",
-            "fit": "contain"
-          }
-        ],
-        "source": {
-          "label": "Message persistence and WebSocket delivery",
-          "url": "https://github.com/bgdj11/bun-hub/blob/main/only-buns-be/src/main/java/com/example/onlybunsbe/controller/ChatController.java"
-        }
-      },
-      {
-        "heading": "RabbitMQ Integrations & a Custom Queue Service",
-        "navLabel": "Messaging systems",
-        "paragraphs": [
-          "RabbitMQ separates external integrations from the main application request. Care organizations publish location updates consumed by the backend. Promotional post messages go through a fanout exchange, so each subscribed advertising application receives its own copy of the event.",
-          "The repository also implements a standalone queue service. A ConcurrentHashMap stores named queues and each ConcurrentLinkedDeque supplies FIFO send/receive behavior: producers append at the tail, consumers poll from the head. HTTP endpoints expose creation, deletion, sending, polling and inspection.",
-          "The backend includes a scheduled client that polls the custom location queue every five seconds. This provides a second integration path for studying messaging mechanics. Its queues live in memory and polling removes messages, so the custom service has different persistence and delivery behavior from RabbitMQ."
-        ],
-        "source": {
-          "label": "Named FIFO queues and concurrent storage",
-          "url": "https://github.com/bgdj11/bun-hub/blob/main/queue-service/src/main/java/com/queue_service/queue_service/customqueue/InMemoryMessageQueue.java"
-        }
-      },
-      {
-        "heading": "Transactions, Cache Invalidation & Trend Queries",
-        "navLabel": "Data consistency",
-        "paragraphs": [
-          "Service-level transactions group related database changes, such as saving a new group together with its first membership. Read-only transactions support retrieval paths. DTO mapping defines what leaves those service boundaries, while selected entities use Hibernate/Ehcache caching.",
-          "TrendsService aggregates total posts, posts from the last thirty days, the five most-liked posts from the last week, the ten most-liked posts overall and recent top likers. Repository queries and bounded result pages calculate the rankings; named caches retain the summaries and lists.",
-          "Post, like and comment mutations invalidate the trend caches. That connection matters because a successful write must eventually appear in both the detail view and the derived rankings. These are process-local application/entity caches; they are not described as a distributed cache cluster."
-        ],
-        "source": {
-          "label": "Trend aggregation, caching and invalidation",
-          "url": "https://github.com/bgdj11/bun-hub/blob/main/only-buns-be/src/main/java/com/example/onlybunsbe/service/TrendsService.java"
-        }
-      },
-      {
-        "heading": "Background Maintenance & Observability",
-        "navLabel": "Jobs & monitoring",
-        "paragraphs": [
-          "Scheduled services handle work outside an interactive request: deleting unactivated accounts, compressing older stored images and notifying inactive users with recent activity. The image task runs daily and selects images older than thirty days, keeping maintenance separate from uploading or reading a post.",
-          "Micrometer exposes an active_users gauge backed by recent authenticated activity. A scheduled cleanup expires inactive entries, and Prometheus/Grafana configuration provides a monitoring path. Application logs complement the metrics when following requests through services and integrations.",
-          "The repository includes authentication, application-context and concurrency exercises. In particular, the concurrent follow test needs a final invariant assertion before it can verify race handling. Further testing should cover that invariant together with recipient-scoped chat delivery and database behavior under concurrent updates."
-        ],
-        "source": {
-          "label": "Active-user metric and activity tracking",
-          "url": "https://github.com/bgdj11/bun-hub/blob/main/only-buns-be/src/main/java/com/example/onlybunsbe/infrastructure/monitoring/ActiveUserTracker.java"
-        }
-      }
-    ],
-    "contribution": "Academic team project at the University of Novi Sad.",
-    "cardMedia": {
-      "id": "bunhub-system",
-      "src": "/media/projects/diagrams/bunhub-cover.svg",
-      "width": 1000,
-      "height": 600,
-      "alt": "Angular, Spring application services, PostgreSQL, RabbitMQ and observability with actual connections",
-      "placeholder": "Angular, Spring application services, PostgreSQL, RabbitMQ and observability with actual connections",
-      "caption": "System architecture illustration. The custom in-memory queue is distinct from RabbitMQ.",
-      "fit": "contain"
-    }
-  },
-  {
-    "id": "space-shooter",
-    "cardSummary": "A C++/SFML game with a custom update loop, texture cache, sprite animator, AABB collisions and particle systems. Wave managers, projectiles and timed abilities share those systems.",
-    "title": "Space Shooter",
-    "category": "Games",
-    "collection": "Graphics & Computer Vision",
-    "featured": false,
-    "summary": "A C++ arcade shooter built directly on SFML. I implemented the game loop, entity and wave management, sprite-sheet animator, texture cache, collision handling, weapon timers and two particle systems, with SFML providing the window and rendering primitives.",
-    "technologies": [
-      "C++",
-      "SFML",
-      "Sprite animation",
-      "Collision detection"
-    ],
-    "media": {
-      "id": "space-shooter-cover",
-      "src": "/media/projects/space-shooter/gameplay.gif",
-      "width": 1280,
-      "height": 720,
-      "kind": "gif",
-      "alt": "Screenshot captured from the original Space Shooter game",
-      "placeholder": "Space Shooter screenshot",
-      "fit": "contain"
-    },
-    "details": [],
-    "links": [
-      {
-        "label": "Source on GitHub",
-        "url": "https://github.com/bgdj11/space-shooter"
-      }
-    ],
-    "caseStudy": [
-      {
-        "heading": "Building the Game on SFML",
-        "navLabel": "Runtime architecture",
-        "paragraphs": [
-          "The application uses a hand-written event/update/draw loop. Window events handle closing and resizing; elapsed frame time is passed into the player, enemies, weapons, animation and effects. Rendering then draws the background, entities and active effects in a deliberate order.",
-          "GameObject supplies shared state and behavior for game entities. Player and enemy classes own their projectiles and effects, while EnemyManager controls which wave is active. The design uses explicit C++ classes and collections, with custom code connecting movement, damage, animation and lifetime."
-        ],
-        "table": {
-          "caption": "Responsibilities implemented above the SFML primitives.",
-          "columns": [
-            "System",
-            "Responsibility"
-          ],
-          "rows": [
-            [
-              "Main loop",
-              "Events, elapsed time, collision dispatch and rendering order"
-            ],
-            [
-              "GameObject / Player / enemies",
-              "Entity state, movement, health and per-object updates"
-            ],
-            [
-              "SpriteManager / Animator",
-              "Texture reuse and sprite-sheet frame selection"
-            ],
-            [
-              "Collider",
-              "Axis-aligned bounding-box overlap"
-            ],
-            [
-              "EnemyManager",
-              "Wave transitions, enemy collections and asteroid spawning"
-            ],
-            [
-              "ParticleSystem / BigParticleSystem",
-              "Point trails and expanding impact/explosion effects"
-            ]
-          ]
-        },
-        "source": {
-          "label": "Game loop and collision dispatch",
-          "url": "https://github.com/bgdj11/space-shooter/blob/main/SpaceShooter/Main.cpp"
-        }
-      },
-      {
-        "heading": "Time, Input & Entity Lifetime",
-        "navLabel": "Updates & lifetime",
-        "paragraphs": [
-          "Movement multiplies velocity by delta time. Weapon and shield timers advance in seconds, letting an ability distinguish when it may start, how long it remains active and when it can be used again. Player movement is constrained to the current view, and a resize handler maintains the square play-area aspect ratio using viewport margins.",
-          "Projectiles, enemies and explosions have active/status flags. A hit or an expired lifetime marks an object inactive; owning collections remove inactive entries during their update cycle. Shared pointers manage the lifetime of dynamically created enemies, projectiles and effects across the game systems."
-        ],
-        "source": {
-          "label": "Player update, input and ability timers",
-          "url": "https://github.com/bgdj11/space-shooter/blob/main/SpaceShooter/Player.cpp"
-        }
-      },
-      {
-        "heading": "Collisions, Weapons & Wave Control",
-        "navLabel": "Combat systems",
-        "paragraphs": [
-          "Collider compares the separation of two rectangle centers with their combined half-widths and half-heights. Overlap on both axes produces a hit. The collision dispatcher then applies damage, changes projectile or enemy status and spawns the appropriate impact effect.",
-          "Bullets use moving projectile entities, the laser maintains an active beam collider, and the rocket has its own motion and effect logic. Shield activation changes the player state and animation for its active interval. These mechanics share collision and timing code but keep their distinct behavior in separate classes.",
-          "EnemyManager progresses through an introductory formation, a wave containing a boss, and an asteroid stage. Enemy subclasses define movement and firing behavior; the manager handles spawning, updating, removal and transitions as each stage completes."
-        ],
-        "equations": [
-          {
-            "tex": "|x_a-x_b|<\\frac{w_a+w_b}{2}\\quad\\land\\quad|y_a-y_b|<\\frac{h_a+h_b}{2}",
-            "explanation": "The AABB test used by Collider is inexpensive and easy to share across weapons and enemies. Its rectangular approximation can include transparent corners of a sprite."
-          }
-        ],
-        "source": {
-          "label": "Wave progression and enemy management",
-          "url": "https://github.com/bgdj11/space-shooter/blob/main/SpaceShooter/EnemyManager.cpp"
-        }
-      },
-      {
-        "heading": "Sprite Animation & Custom Particle Effects",
-        "navLabel": "Animation & particles",
-        "paragraphs": [
-          "SpriteManager keeps loaded textures available for reuse. Animator divides a texture into rows and columns, accumulates delta time, advances the frame after a configurable interval and updates the texture rectangle. Selecting a row lets an entity switch visual state, such as the player shield.",
-          "ParticleSystem stores point particles with position, velocity, color and remaining lifetime, rebuilding an SFML vertex array for drawing. BigParticleSystem gives explosion particles their own size and shrink rate, draws them as outlined circles, and disperses them with randomized velocities.",
-          "Impact and destruction events configure those same primitives with different particle counts, colors, sizes and speeds. A boss explosion layers two bursts, while a projectile impact uses a much smaller burst. The original captures below show these systems working together."
-        ],
-        "media": [
-          {
-            "id": "space-shooter-gameplay",
-            "src": "/media/projects/space-shooter/gameplay.gif",
-            "width": 900,
-            "height": 506,
-            "poster": "/media/projects/space-shooter/gameplay.gif",
-            "kind": "gif",
-            "alt": "Original Space Shooter gameplay with waves and weapon effects",
-            "placeholder": "Original Space Shooter gameplay with waves and weapon effects",
-            "fit": "contain",
-            "caption": "Original gameplay recording: enemy waves and weapon effects."
-          },
-          {
-            "id": "space-shooter-combat",
-            "src": "/media/projects/space-shooter/combat.gif",
-            "width": 900,
-            "height": 506,
-            "poster": "/media/projects/space-shooter/combat-poster.webp",
-            "kind": "gif",
-            "alt": "Space Shooter combat recording showing projectiles and effects",
-            "caption": "Original second gameplay recording, optimized as animated WebP. Enemy waves, projectiles and impact effects are rendered by the desktop game.",
-            "placeholder": "Space Shooter combat recording showing projectiles and effects",
-            "fit": "contain"
-          }
-        ],
-        "source": {
-          "label": "Explosion particles, motion and size decay",
-          "url": "https://github.com/bgdj11/space-shooter/blob/main/SpaceShooter/BigParticleSystem.cpp"
-        }
-      }
-    ],
-    "cardMedia": {
-      "id": "space-shooter-cover",
-      "src": "/media/projects/space-shooter/gameplay.gif",
-      "width": 1280,
-      "height": 720,
-      "kind": "gif",
-      "alt": "Screenshot captured from the original Space Shooter game",
-      "placeholder": "Space Shooter screenshot",
       "fit": "contain"
     }
   }

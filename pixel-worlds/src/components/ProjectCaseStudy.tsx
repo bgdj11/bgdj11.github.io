@@ -6,6 +6,7 @@ import { FramedImage } from './Media'
 import { VideoPlayer } from './VideoPlayer'
 import { MediaDialog } from './MediaDialog'
 import { SceneGraphExample } from './SceneGraphExample'
+import { EuroSatSamples, FederatedPipeline } from './FederatedPipeline'
 const Equations = lazy(() => import('./Equations'))
 const PresentationViewer = lazy(() => import('./PresentationViewer'))
 
@@ -57,7 +58,9 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
           <strong>{document.title}</strong><span>{document.format}</span><span className="paper-open">Read PDF ↗</span>
         </button>)}</div>}
       </div>
-      {project.media.kind === 'video'
+      {project.id === 'federated-actor-learning'
+        ? <EuroSatSamples project={project} />
+        : project.media.kind === 'video'
         ? <VideoPlayer media={project.media} preload="none" playLabel="Play demo" />
         : <ProjectFigure media={{ ...project.media, caption: undefined }} priority />}
     </header>
@@ -166,6 +169,7 @@ function CaseSection({ section: group, index }: { section: ProjectSection; index
       {section.media.map(item => <ProjectFigure key={item.id} media={item} />)}
     </div>}
     {section.sceneGraphExample && <SceneGraphExample />}
+    {section.federatedPipeline && <FederatedPipeline />}
     {section.gallery && <FigureGallery gallery={section.gallery} title={section.heading} />}
     {section.source && <ContentLinks links={[section.source]} />}
   </section>
