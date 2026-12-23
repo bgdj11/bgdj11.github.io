@@ -1,1 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" role="img"><title>Message submission and live delivery</title><desc>Source flow — the broadcast boundary is an implementation limitation</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#92c5dc"/></marker></defs><rect width="1000" height="650" fill="#0b151d"/><g font-family="Arial,Helvetica,sans-serif"><text x="32" y="45" fill="#e7eee9" font-size="30">Message submission and live delivery</text><text x="32" y="80" fill="#b6c8cd" font-size="20">Source flow — the broadcast boundary is an implementation limitation</text><rect x="32" y="145" width="260" height="120" rx="6" fill="#172831" stroke="#92c5dc" stroke-width="2"/><text x="52" y="179" fill="#92c5dc" font-size="23">POST /api/messages</text><text x="52" y="212" fill="#e7eee9" font-size="20">Group ID + sender ID</text><text x="52" y="240" fill="#e7eee9" font-size="20">Message content</text><rect x="370" y="145" width="260" height="120" rx="6" fill="#172831" stroke="#aacba4" stroke-width="2"/><text x="390" y="179" fill="#aacba4" font-size="23">Membership check</text><text x="390" y="212" fill="#e7eee9" font-size="20">Submitted sender</text><text x="390" y="240" fill="#e7eee9" font-size="20">belongs to group?</text><rect x="708" y="145" width="260" height="120" rx="6" fill="#172831" stroke="#dec68b" stroke-width="2"/><text x="728" y="179" fill="#dec68b" font-size="23">Persist message</text><text x="728" y="212" fill="#e7eee9" font-size="20">Transactional save</text><text x="728" y="240" fill="#e7eee9" font-size="20">Map to response DTO</text><path d="M292 205H364" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><path d="M630 205H702" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><rect x="370" y="370" width="260" height="120" rx="6" fill="#172831" stroke="#dec68b" stroke-width="2"/><text x="390" y="404" fill="#dec68b" font-size="23">WebSocket broadcast</text><text x="390" y="437" fill="#e7eee9" font-size="20">All open sessions</text><text x="390" y="465" fill="#e7eee9" font-size="20">No recipient filtering</text><path d="M838 265V430H637" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><rect x="32" y="370" width="260" height="120" rx="6" fill="#172831" stroke="#92c5dc" stroke-width="2"/><text x="52" y="404" fill="#92c5dc" font-size="23">JWT handshake</text><text x="52" y="437" fill="#e7eee9" font-size="20">Token validated</text><text x="52" y="465" fill="#e7eee9" font-size="20">Email in attributes</text><path d="M292 430H364" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><text x="32" y="550" fill="#dec68b" font-size="21">Needed: bind the sender to the principal and scope delivery to group members.</text><text x="32" y="590" fill="#b6c8cd" font-size="20">The current membership check does not by itself provide private message delivery.</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" role="img">
+<title>From a post request to live chat</title>
+<desc>The membership check precedes persistence, and the saved message is broadcast to connected sessions.</desc>
+<defs>
+<marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto-start-reverse">
+<path d="M0 0L10 5L0 10Z" fill="#bdcde3"/>
+</marker>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+<circle cx="1" cy="1" r="1" fill="#27394e"/>
+</pattern>
+</defs>
+<rect width="100%" height="100%" fill="#0c1523"/>
+<rect width="100%" height="100%" fill="url(#grid)"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="44" y="67" fill="#eaf2ff" font-size="40" font-weight="650" text-anchor="start">From a message to live chat</text>
+<text x="46" y="108" fill="#b2c6df" font-size="22" font-weight="450" text-anchor="start">The browser submits over HTTP and receives updates over a WebSocket.</text>
+<path d="M44 137H956" stroke="#ffac94" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="45" y="198" width="246" height="85" rx="14" fill="#142235" stroke="#ffac94" stroke-width="2"/>
+<text x="168" y="234" fill="#eaf2ff" font-size="26" font-weight="650" text-anchor="middle">Chat composer</text>
+<text x="168" y="262" fill="#b2c6df" font-size="17" font-weight="450" text-anchor="middle">Angular client</text>
+<rect x="381" y="198" width="237" height="85" rx="14" fill="#142235" stroke="#7ec6ff" stroke-width="2"/>
+<text x="499.5" y="234" fill="#eaf2ff" font-size="26" font-weight="650" text-anchor="middle">Chat service</text>
+<text x="499.5" y="262" fill="#b2c6df" font-size="17" font-weight="450" text-anchor="middle">membership check</text>
+<rect x="705" y="198" width="251" height="85" rx="14" fill="#142235" stroke="#67ddc2" stroke-width="2"/>
+<text x="830.5" y="234" fill="#eaf2ff" font-size="26" font-weight="650" text-anchor="middle">PostgreSQL</text>
+<text x="830.5" y="262" fill="#b2c6df" font-size="17" font-weight="450" text-anchor="middle">save message</text>
+<path d="M293 238H374" stroke="#ffac94" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+<path d="M620 238H700" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+<path d="M828 287V348H505V376" stroke="#ffd189" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+<rect x="381" y="384" width="237" height="85" rx="14" fill="#142235" stroke="#ffd189" stroke-width="2"/>
+<text x="499.5" y="420" fill="#eaf2ff" font-size="26" font-weight="650" text-anchor="middle">Broadcast</text>
+<text x="499.5" y="448" fill="#b2c6df" font-size="17" font-weight="450" text-anchor="middle">message DTO</text>
+<rect x="45" y="384" width="246" height="85" rx="14" fill="#142235" stroke="#b9a5ff" stroke-width="2"/>
+<text x="168" y="420" fill="#eaf2ff" font-size="26" font-weight="650" text-anchor="middle">Open sessions</text>
+<text x="168" y="448" fill="#b2c6df" font-size="17" font-weight="450" text-anchor="middle">live chat update</text>
+<path d="M374 426H297" stroke="#b9a5ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+<text x="48" y="540" fill="#b2c6df" font-size="21" font-weight="450" text-anchor="start">Delivery scope in this implementation includes every connected WebSocket session.</text>
+</g>
+</svg>

@@ -1,18 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { MediaDialog } from './MediaDialog'
 import type { DetailContent } from '../data/portfolio'
 import { favoriteGames, steamProfile } from '../data/hobbies'
 import type { HobbyAlbum, HobbyMedia, HobbyPage, HobbyStory } from '../data/hobbies'
 import { FramedImage } from './Media'
-import { HobbyVideo } from './HobbyVideo'
+import { VideoPlayer } from './VideoPlayer'
 import { SocialLink } from './Contact'
-import { Icon } from './Icon'
-import { PixelHeadingText } from './PixelHeadingText'
 
 export function HobbyDetail({ entry, page }: { entry: DetailContent; page: HobbyPage }) {
   return <article className={`hobby-detail hobby-${entry.id}`}>
     <header className="hobby-header">
       <img className="hobby-header-icon" src={entry.media.src} alt="" width="80" height="80" />
-      <div><p className="hobby-eyebrow">{page.eyebrow}</p><h2 id="dialog-heading"><PixelHeadingText>{entry.title}</PixelHeadingText></h2></div>
+      <div><p className="hobby-eyebrow">{page.eyebrow}</p><h2 id="dialog-heading">{entry.title}</h2></div>
       <p className="hobby-introduction">{page.introduction}</p>
     </header>
     <div className="hobby-journal">
@@ -61,7 +60,7 @@ function HobbyGallery({ album }: { album: HobbyAlbum }) {
       start.current = null
       if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) { swiped.current = true; move(dx > 0 ? -1 : 1) }
     }} onTouchCancel={() => { start.current = null }}>
-      {current.kind === 'video' ? <HobbyVideo key={current.id} media={current} /> : <>
+      {current.kind === 'video' ? <VideoPlayer key={current.id} media={current} /> : <>
         <FramedImage key={current.id} media={{ ...current, caption: undefined }} />
         <button className="hobby-photo-open" onClick={() => { if (!swiped.current) setEnlarged(true); swiped.current = false }} aria-label={`Enlarge photo: ${current.alt}`} aria-haspopup="dialog" />
       </>}
@@ -71,8 +70,7 @@ function HobbyGallery({ album }: { album: HobbyAlbum }) {
         <button className="gallery-arrow gallery-next" type="button" onClick={() => move(1)} aria-label={`Next memory in ${album.title}`}>›</button>
       </>}
     </div>
-    {current.kind === 'video' && <p className="hobby-video-caption">{current.caption}</p>}
-    {enlarged && <PhotoViewer media={current} onClose={() => setEnlarged(false)} onMove={album.media.filter(item => item.kind !== 'video').length > 1 ? movePhoto : undefined} />}
+    {enlarged && <MediaDialog image={current} onClose={() => setEnlarged(false)} onMove={album.media.filter(item => item.kind !== 'video').length > 1 ? movePhoto : undefined} />}
   </div>
 }
 
@@ -80,41 +78,13 @@ function Collection({ media }: { media: HobbyMedia }) {
   const [enlarged, setEnlarged] = useState(false)
   return <div className="hobby-collection">
     <div className="hobby-collection-photo">
-      <FramedImage media={media} />
+      <FramedImage media={{ ...media, caption: undefined }} />
       <button className="hobby-photo-open" onClick={() => setEnlarged(true)} aria-label="Enlarge my board game collection" aria-haspopup="dialog" />
     </div>
-    {enlarged && <PhotoViewer media={media} onClose={() => setEnlarged(false)} />}
+    {enlarged && <MediaDialog image={media} onClose={() => setEnlarged(false)} />}
   </div>
 }
 
-function PhotoViewer({ media, onClose, onMove }: { media: HobbyMedia; onClose: () => void; onMove?: (direction: number) => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const dialog = ref.current
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    dialog?.showModal()
-    dialog?.querySelector<HTMLButtonElement>('.hobby-photo-close')?.focus({ preventScroll: true })
-    return () => { dialog?.close(); previous?.focus({ preventScroll: true }) }
-  }, [])
-  return <dialog ref={ref} className="hobby-photo-dialog" aria-label="Photo viewer" onCancel={event => { event.preventDefault(); event.stopPropagation(); onClose() }} onClick={event => { if (event.target === event.currentTarget) onClose() }} onKeyDown={event => {
-    event.stopPropagation()
-    if (onMove && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) { event.preventDefault(); onMove(event.key === 'ArrowLeft' ? -1 : 1) }
-    if (event.key === 'Tab') {
-      const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button')]
-      const first = buttons[0], last = buttons[buttons.length - 1]
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
-    }
-  }}>
-    <div className="hobby-photo-toolbar"><span>Photo viewer</span><button className="hobby-photo-close" aria-label="Close photo viewer" onClick={onClose}><Icon name="close" /></button></div>
-    <div className="hobby-photo-full"><img src={media.src} alt={media.alt} width={media.width} height={media.height} /></div>
-    <div className="hobby-photo-footer">
-      {onMove && <button aria-label="Previous photo" onClick={() => onMove(-1)}>←</button>}
-      <p aria-live="polite">{media.alt}</p>
-      {onMove && <button aria-label="Next photo" onClick={() => onMove(1)}>→</button>}
-    </div>
-  </dialog>
-}
 
 function GamingShelf({ stories }: { stories: NonNullable<HobbyPage['gaming']> }) {
   return <>

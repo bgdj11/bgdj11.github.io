@@ -8,7 +8,7 @@ import { SpaceScene } from './components/SpaceScene'
 import { FramedImage } from './components/Media'
 import { AcademicEntry, HobbyCard, ExperienceEntry } from './components/Entries'
 import { SocialLink } from './components/Contact'
-import { ResumePreview, ResumeProvider, ResumeModal } from './components/Resume'
+import { ResumePreview, ResumeProvider, ResumeModal, CvAction } from './components/Resume'
 import { DesktopProvider, DesktopShortcuts, DesktopTaskbar, PlanetExplorer, PortraitWindow, useDesktop } from './components/Desktop'
 
 export function App() {
@@ -53,8 +53,9 @@ function PortfolioDesktop() {
           <p>{profile.introduction}</p>
           <p className="home-description">{profile.description}</p>
         </div>
-        <div className="intro-socials">{profile.socials.filter(social => social.kind === 'github' || social.kind === 'linkedin').map(social => <SocialLink key={social.kind} social={social} compact />)}</div>
+        <div className="intro-socials">{profile.socials.filter(social => social.kind === 'github' || social.kind === 'linkedin').map(social => <SocialLink key={social.kind} social={social} compact />)}<CvAction className="about-cv" label="View CV" /></div>
       </WorldSection>
+      <WorldSection id="research"><ProjectCollection research onSelect={detail.open} /></WorldSection>
       <WorldSection id="education"><div className="academic-entries">{education.map(entry => <AcademicEntry key={entry.id} entry={entry} onSelect={detail.open} />)}</div></WorldSection>
       <WorldSection id="experience"><ol className="experience-list">{experience.map(entry => <ExperienceEntry key={entry.id} entry={entry} onSelect={detail.open} />)}</ol></WorldSection>
       <WorldSection id="projects"><ProjectCollection onSelect={detail.open} /></WorldSection>

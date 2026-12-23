@@ -1,16 +1,34 @@
 import { publicAsset } from './assets'
 import { animationLab } from './animation-lab'
+import { shapesLab } from './shapes-lab'
+import { photometricStereo } from './photometric-stereo'
 import type { Project } from './portfolio'
 
 // Project profiles, figures and metrics from the linked repositories.
 const rawProjects: Project[] = [
   {
     "id": "visual-reasoning",
-    "title": "Visual Scene Understanding",
+    "title": "Visual Scene Understanding with Neuro-Symbolic Reasoning",
+    "subtitle": "Visual question answering",
+    "previews": [
+      {
+        "id": "scene",
+        "src": "/media/projects/visual-reasoning/scene-card.webp",
+        "alt": "Input image with CLEVR objects",
+        "placeholder": "CLEVR scene",
+        "fit": "cover"
+      },
+      {
+        "id": "depth",
+        "src": "/media/projects/visual-reasoning/depth-card.webp",
+        "alt": "Depth estimates of the same objects",
+        "placeholder": "Depth"
+      }
+    ],
     "category": "Vision",
     "featured": true,
-    "summary": "A modular visual question answering system that turns images into scene graphs and questions into executable symbolic programs.",
-    "contribution": "Bachelor thesis",
+    "summary": "What color is the cube behind the cyan sphere? To answer, this system has to find the sphere, follow a spatial relation and read an attribute of a different object. A scene graph and an executable program expose each of those decisions.",
+    "contribution": "Bachelor’s thesis · University of Novi Sad, 2026",
     "technologies": [
       "Python",
       "PyTorch",
@@ -20,11 +38,14 @@ const rawProjects: Project[] = [
       "Symbolic reasoning"
     ],
     "media": {
-      "id": "visual-reasoning-scene",
-      "src": "/media/projects/visual-reasoning/scene.webp",
-      "poster": "/media/projects/visual-reasoning/scene-thumb.webp",
-      "alt": "CLEVR scene with colored objects of different shapes and materials",
-      "placeholder": "CLEVR scene with colored objects of different shapes and materials",
+      "id": "visual-reasoning-thesis_architecture_en",
+      "src": "/media/projects/visual-reasoning/architecture-en.svg",
+      "width": 806,
+      "height": 1200,
+      "poster": "/media/projects/visual-reasoning/architecture-en.svg",
+      "alt": "Architecture linking image perception, a scene graph, a question-to-program model and a symbolic executor",
+      "caption": "System architecture from the thesis, with English labels.",
+      "placeholder": "Architecture linking image perception, a scene graph, a question-to-program model and a symbolic executor",
       "fit": "contain",
       "shape": "landscape"
     },
@@ -38,34 +59,58 @@ const rawProjects: Project[] = [
     "caseStudy": [
       {
         "heading": "Neuro-Symbolic Architecture",
+        "layout": "wide",
         "paragraphs": [
-          "The thesis investigates visual question answering through explicit intermediate representations. A perception pipeline builds a relational scene graph; a T5 parser maps the question to a typed domain-specific language (DSL). A validator checks the program before a deterministic executor evaluates it against the graph.",
-          "Separating these stages supports error attribution: a wrong answer can originate in object perception, graph relations, question parsing or an unsupported operation. The architecture below is the original thesis figure in English."
+          "The image and the question take separate paths. A perception pipeline builds a graph of objects and spatial relations, while T5-small translates the question into a typed program. A symbolic executor runs that program on the graph.",
+          "When an answer is wrong, the intermediate steps help locate the error. Did the detector miss a cube, did the graph place it behind the wrong sphere, or did the parser ask for the wrong attribute?",
+          "The evaluation uses the same reasoning task twice. Supplying the annotated graph isolates question parsing and execution. Building that graph from pixels adds the errors of detection, segmentation, attributes and spatial ordering."
         ],
-        "media": [
+        "navLabel": "Architecture",
+        "equations": [
           {
-            "id": "visual-reasoning-thesis_architecture_en",
-            "src": "/media/projects/visual-reasoning/architecture-en.svg",
-            "poster": "/media/projects/visual-reasoning/architecture-en.svg",
-            "alt": "Architecture linking image perception, a scene graph, a question-to-program model and a symbolic executor",
-            "caption": "System architecture from the thesis, with English labels.",
-            "placeholder": "Architecture linking image perception, a scene graph, a question-to-program model and a symbolic executor",
-            "fit": "contain",
-            "shape": "landscape"
+            "tex": "\\hat a=\\operatorname{Exec}\\!\\left(\\hat z(q),\\,\\hat G(I)\\right)",
+            "explanation": "The image I supplies the scene graph G. The question q supplies the program z. The executor returns an answer and retains the intermediate object sets."
           }
-        ],
-        "navLabel": "Architecture"
+        ]
       },
       {
-        "heading": "Detection, Attributes & Scene Graphs",
+        "heading": "Finding Objects Before Answering Questions",
+        "navLabel": "Object detection",
         "paragraphs": [
-          "YOLOv8m supplies object candidates and FastSAM-s supplies instance masks. MiDaS estimates relative depth; CLIP-assisted attribute classification contributes color, shape and material, alongside size estimation. These properties and spatial relations form the scene graph used by the executor.",
-          "The original figures below expose the intermediate outputs. Depth is a relative cue, not a metric reconstruction; mistakes in object counts or spatial ordering propagate into downstream reasoning."
+          "The perception branch is a substantial part of the system: it has to discover the right number of objects, separate touching silhouettes, assign attributes and recover spatial relations before a single program can execute. A missed object changes a count; an extra proposal can turn a unique selection into an ambiguous one.",
+          "I adapted YOLOv8m to CLEVR by converting its scene annotations into a one-class detection dataset. Object centers and small/large size labels generate approximate square boxes, normalized to YOLO coordinates and clipped to the image. Shape, color and material are deliberately left for the attribute stage, so detection only has to answer where an object is."
         ],
+        "table": {
+          "caption": "Configuration in the released detector fine-tuning script. The generated boxes are approximate supervision, not measured instance boundaries.",
+          "columns": [
+            "Component",
+            "Implementation"
+          ],
+          "rows": [
+            [
+              "Training data",
+              "35,000 CLEVR images; labels also generated for 500 validation images"
+            ],
+            [
+              "Box labels",
+              "58 px for small objects; 92 px for large objects in 480 × 320 images"
+            ],
+            [
+              "Detector",
+              "YOLOv8m initialized from pretrained weights; one object class"
+            ],
+            [
+              "Training configuration",
+              "15 epochs, batch 64, image size 480, initial learning rate 0.005"
+            ]
+          ]
+        },
         "media": [
           {
             "id": "visual-reasoning-scene",
             "src": "/media/projects/visual-reasoning/scene.webp",
+            "width": 1080,
+            "height": 729,
             "poster": "/media/projects/visual-reasoning/scene-thumb.webp",
             "alt": "Original CLEVR example scene",
             "caption": "The original synthetic scene used in the thesis pipeline figure.",
@@ -76,16 +121,52 @@ const rawProjects: Project[] = [
           {
             "id": "visual-reasoning-detection",
             "src": "/media/projects/visual-reasoning/detection-en.svg",
+            "width": 1080,
+            "height": 729,
             "poster": "/media/projects/visual-reasoning/detection-en.svg",
             "alt": "Detected objects with bounding boxes and labels",
             "caption": "Object detections with the original confidence values and English labels.",
             "placeholder": "Detected objects with bounding boxes and labels",
             "fit": "contain",
             "shape": "landscape"
-          },
+          }
+        ],
+        "source": {
+          "label": "CLEVR label generation and detector fine-tuning",
+          "url": "https://github.com/bgdj11/neurosymbolic-vqa/blob/main/experiments/kaggle/yolo_finetune.py"
+        }
+      },
+      {
+        "heading": "Combining YOLO with FastSAM Proposals",
+        "navLabel": "Hybrid proposals",
+        "paragraphs": [
+          "YOLO supplies semantic object proposals, while FastSAM supplies regions with tighter visual boundaries. The hybrid detector filters both sets by relative area, matches proposals by intersection over union, and uses the FastSAM box when the overlap passes the match threshold. The matched score combines 70% YOLO confidence and 30% FastSAM confidence.",
+          "Unmatched YOLO boxes remain available. A FastSAM-only proposal must pass a higher confidence threshold and avoid overlap with an accepted detection. This fallback can recover objects missed by YOLO, while duplicate suppression limits double counting. A confidence-gap cut removes the low-confidence tail, and the default cap of ten detections follows the CLEVR scene setup."
+        ],
+        "equations": [
+          {
+            "tex": "\\operatorname{IoU}(B_1,B_2)=\\frac{|B_1\\cap B_2|}{|B_1\\cup B_2|}",
+            "explanation": "Overlap links the two proposal sources. The released defaults use 0.3 for matching and duplicate checks, 0.9 for accepting a FastSAM-only proposal, and a 0.2 confidence gap for pruning."
+          }
+        ],
+        "source": {
+          "label": "HybridDetector matching, fallback and pruning",
+          "url": "https://github.com/bgdj11/neurosymbolic-vqa/blob/main/perception/detector.py"
+        }
+      },
+      {
+        "heading": "Instance Masks, Occlusion & Relative Depth",
+        "navLabel": "Masks & depth",
+        "paragraphs": [
+          "Each accepted box is cropped and segmented again with FastSAM. The largest candidate mask is selected, thresholded, then cleaned with morphological opening and closing using a 3 × 3 kernel. The crop mask is placed back into full-image coordinates, making masks from different objects directly comparable.",
+          "MiDaS estimates relative inverse depth, where larger values indicate nearer regions. Mean depth within each detection provides an ordering for overlap resolution: nearer masks claim their pixels first, and those pixels are removed from masks farther back. A mask that loses all its pixels is marked as pruned. This makes occlusion handling an explicit step with inspectable outputs."
+        ],
+        "media": [
           {
             "id": "visual-reasoning-masks",
             "src": "/media/projects/visual-reasoning/masks.webp",
+            "width": 1080,
+            "height": 729,
             "poster": "/media/projects/visual-reasoning/masks-thumb.webp",
             "alt": "Instance masks separating the objects",
             "caption": "Instance masks isolate object regions before attribute estimation.",
@@ -96,16 +177,41 @@ const rawProjects: Project[] = [
           {
             "id": "visual-reasoning-depth",
             "src": "/media/projects/visual-reasoning/depth.webp",
+            "width": 1080,
+            "height": 729,
             "poster": "/media/projects/visual-reasoning/depth-thumb.webp",
             "alt": "Inverse depth estimate of the same scene",
-            "caption": "Depth provides a cue for front/behind relationships; it is also a source of uncertainty.",
+            "caption": "Estimated depth helps order objects from front to back.",
             "placeholder": "Inverse depth estimate of the same scene",
             "fit": "contain",
             "shape": "landscape"
-          },
+          }
+        ],
+        "source": {
+          "label": "Depth-ordered mask overlap resolution",
+          "url": "https://github.com/bgdj11/neurosymbolic-vqa/blob/main/perception/postprocess.py"
+        }
+      },
+      {
+        "heading": "Attributes Become an Executable Scene Graph",
+        "navLabel": "Attributes & graph",
+        "paragraphs": [
+          "CLIP compares object crops against separate prompt sets for color, shape and material. Text embeddings are precomputed; similarities rank the candidate labels for each attribute. The released extractor also corrects selected ambiguous colors with HSV statistics and estimates small/large size from box area using a threshold that changes with vertical image position.",
+          "The graph builder combines these values with a bounding box, image center and relative depth for every object. Pairwise comparisons produce directed adjacency lists for left, right, front and behind. For example, behind[3] = [2] says that object 2 is behind object 3. Thresholds leave near-ties undecided instead of forcing a relation.",
+          "The thesis and current code represent different stages of this work. The thesis discusses depth-based spatial ordering and masked appearance; the current attribute extractor reads box crops, and front/behind uses the bottom of the bounding box as a ground-contact proxy. MiDaS still supports mask overlap resolution. These implementation changes are separate from the thesis evaluation reported below."
+        ],
+        "equations": [
+          {
+            "tex": "s(v,t)=\\frac{v^\\top t}{\\|v\\|\\,\\|t\\|}",
+            "explanation": "Normalized image and text embeddings are compared by cosine similarity. Attribute-specific prompts turn visual appearance into the discrete vocabulary expected by the symbolic executor."
+          }
+        ],
+        "media": [
           {
             "id": "visual-reasoning-scene_graph",
             "src": "/media/projects/visual-reasoning/scene-graph-en.svg",
+            "width": 1075,
+            "height": 898,
             "poster": "/media/projects/visual-reasoning/scene-graph-en.svg",
             "alt": "Graph representation of objects and spatial relations",
             "caption": "The original scene graph with object names and spatial labels translated into English.",
@@ -115,49 +221,167 @@ const rawProjects: Project[] = [
           }
         ],
         "source": {
-          "label": "Perception figure notebook",
-          "url": "https://github.com/bgdj11/neurosymbolic-vqa/blob/c5ff2d867fe3f9ebc17fd11adbe4a3fafb69b31e/report/figure_4_1_materials.ipynb"
+          "label": "Perception stages and scene-graph assembly",
+          "url": "https://github.com/bgdj11/neurosymbolic-vqa/blob/main/scene_graph/builder.py"
+        }
+      },
+      {
+        "heading": "Tracing a question through the scene graph",
+        "navLabel": "Interactive example",
+        "sceneGraphExample": true,
+        "paragraphs": [
+          "The graph above calls the large brown object a cylinder. In the image it is a cube. That single mistake is enough to change a counting answer, even when the program selects the correct reference object.",
+          "This interactive reconstruction uses the labels in the thesis figure. For clarity, the six objects are numbered from left to right and the horizontal edges are derived from their image centers. The question is an illustrative example. Select a program step to highlight its output in purple, then correct the shape of node 1."
+        ],
+        "source": {
+          "label": "Scene graph lookups in the symbolic executor",
+          "url": "https://github.com/bgdj11/neurosymbolic-vqa/blob/main/dsl/scene_graph.py"
+        }
+      },
+      {
+        "heading": "Which visual errors reach the answer?",
+        "paragraphs": [
+          "Detections were matched to annotated centers within 50 pixels across 1,000 CLEVR images. Recall reached 97.5%, precision 88.7% and F1 92.9%. The pipeline added an average of 0.80 spurious objects and missed 0.16 per image. Only 53% of scenes had the correct object count.",
+          "On matched objects, green reached 97% color accuracy and brown reached 71%. Directional errors matter even when the target is perfectly classified. A missing “behind” edge makes the cube unreachable in the worked example, and one extra cube can change a count."
+        ],
+        "source": {
+          "label": "Evaluation results",
+          "url": "https://github.com/bgdj11/neurosymbolic-vqa/blob/c5ff2d867fe3f9ebc17fd11adbe4a3fafb69b31e/results/thesis_reported.json"
         },
-        "navLabel": "Perception"
+        "navLabel": "Perception diagnostics",
+        "table": {
+          "caption": "Perception diagnostics from thesis Tables 6.5 and 6.7. Attribute accuracy is evaluated on matched objects.",
+          "columns": [
+            "Object attribute",
+            "Accuracy",
+            "Spatial relation",
+            "Reported score"
+          ],
+          "rows": [
+            [
+              "Shape",
+              "95.5%",
+              "Left",
+              "66.5%"
+            ],
+            [
+              "Material",
+              "94.4%",
+              "Right",
+              "66.7%"
+            ],
+            [
+              "Size",
+              "92.8%",
+              "Front",
+              "68.6%"
+            ],
+            [
+              "Color",
+              "87.8%",
+              "Behind",
+              "44.3%"
+            ]
+          ]
+        }
       },
       {
         "heading": "Language to Executable Programs",
         "paragraphs": [
-          "The parser produces a small sequence of typed operations rather than an unconstrained textual answer. Validation checks that the operators and argument types are usable; the executor then filters objects, traverses relations and queries attributes.",
-          "The repository’s reasoning demo asks “What color is the cube behind the cyan sphere?” Its symbolic trace selects the cyan sphere, finds objects behind it, restricts the set to cubes, and queries color. The example answers blue. This is a source example, not an additional evaluated sample from the thesis."
+          "T5-small generates five candidate programs using beam search. The validator checks operators, references to earlier steps, types and attribute values. The executor runs the first program that passes.",
+          "The repository also includes a two-object test that isolates symbolic execution. It asks “What color is the cube behind the cyan sphere?” The input below contains both directed edges. Reading behind[0] gives [1], while front[1] points back to [0].",
+          "The shared DSL has 27 operators over object sets, integers, Booleans and attributes. A sequential operation consumes the preceding result. Explicit backward references let two filters form separate branches before comparing their counts. A well-typed program can still select the wrong reference object."
         ],
         "navLabel": "DSL & execution",
-        "code": "scene\nfilter_color cyan\nfilter_shape sphere\nunique\nrelate behind\nfilter_shape cube\nunique\nquery_color\n\nExecuted answer: blue",
+        "code": "{\n  \"objects\": [\n    {\"color\": \"cyan\", \"shape\": \"sphere\", \"size\": \"small\", \"material\": \"rubber\"},\n    {\"color\": \"blue\", \"shape\": \"cube\", \"size\": \"large\", \"material\": \"metal\"}\n  ],\n  \"relationships\": {\n    \"left\": [[], []], \"right\": [[], []],\n    \"behind\": [[1], []], \"front\": [[], [0]]\n  }\n}",
+        "table": {
+          "caption": "Execution trace for the two-object example",
+          "columns": ["Operation", "Output", "Meaning"],
+          "rows": [
+            ["scene", "[0, 1]", "Both object IDs are candidates."],
+            ["filter_color cyan | filter_shape sphere", "[0]", "Both attributes must match the same object."],
+            ["unique", "0", "The reference resolves to one sphere."],
+            ["relate behind", "[1]", "Look up the neighbors of object 0 in the behind list."],
+            ["filter_shape cube | unique", "1", "One cube remains."],
+            ["query_color", "blue", "Read the color stored on object 1."]
+          ]
+        },
         "source": {
           "label": "Question and symbolic reasoning example",
           "url": "https://github.com/bgdj11/neurosymbolic-vqa/blob/c5ff2d867fe3f9ebc17fd11adbe4a3fafb69b31e/examples/reasoning_demo.py"
         }
       },
       {
-        "heading": "CLEVR-Humans Language Adaptation",
+        "heading": "Training the question parser",
+        "navLabel": "Supervised learning",
         "paragraphs": [
-          "Supervised question–program training initializes the T5 parser. Adaptation to CLEVR-Humans then uses REINFORCE with execution-based rewards and KL regularization, without target-domain program annotations. The method samples candidate programs and rewards programs whose executed answer matches the target.",
-          "Reference-graph accuracy improves from 41.4% to 57.1%; full-system accuracy improves from 32.7% to 45.6%. Execution errors fall from 25.5% to 0.6%. These are the thesis results, not a new portfolio experiment. The DSL still cannot express every human question, including some “between” relations and superlatives."
+          "T5-small learns from pairs of CLEVR questions and serialized programs. During training the decoder sees the correct previous tokens. At inference five beam candidates pass through the DSL validator before execution.",
+          "The supervised run used batches of 16 and a learning rate of 5 × 10⁻⁴. The retained history ends at 36,000 steps, about 0.823 epochs. Exact match measures agreement with the target program string, while validity measures whether a candidate satisfies the grammar and type checks."
+        ],
+        "equations": [
+          {
+            "tex": "\\mathcal L_{\\rm CE}=-\\frac1T\\sum_{t=1}^T\\log p_\\theta(z_t\\mid z_{<t},q)",
+            "explanation": "For a target program of T tokens, each term rewards assigning probability to the next reference token."
+          }
         ],
         "media": [
           {
             "id": "visual-reasoning-thesis_training_en",
             "src": "/media/projects/visual-reasoning/thesis_training_en.webp",
+            "width": 1500,
+            "height": 1101,
             "poster": "/media/projects/visual-reasoning/thesis_training_en-thumb.webp",
             "alt": "Training curves from the thesis with English axis labels",
-            "caption": "Original thesis training curves with translated labels; not a newly simulated training run.",
+            "caption": "CLEVR supervised training. Cross-entropy, exact program match and valid-program rate are plotted against optimizer steps.",
             "placeholder": "Training curves from the thesis with English axis labels",
             "fit": "contain",
             "shape": "landscape"
           }
+        ]
+      },
+      {
+        "heading": "CLEVR-Humans Language Adaptation",
+        "paragraphs": [
+          "CLEVR-Humans supplies human-written questions and answers without annotated programs. Starting from the CLEVR parser, the adaptation run samples four programs for each question at temperature 1.1 and executes them on the annotated scene.",
+          "A correct answer earns 1.0, a runnable but wrong answer earns 0.2, a parse failure earns 0 and an execution failure earns −0.1. The implementation centers rewards within each question and regularizes the first decoder distribution toward a frozen reference with a KL weight of 0.05. The reward interpreter handles sequential programs.",
+          "Answer supervision can reward an accidental shortcut when two different programs give the same answer on a scene. Human questions involving “between” or a superlative can also request an operation outside the DSL."
         ],
-        "navLabel": "Language adaptation"
+        "navLabel": "Language adaptation",
+        "equations": [
+          {
+            "tex": "A_k=r_k-\\tfrac14\\sum_{j=1}^4r_j",
+            "explanation": "A sampled program above the question’s mean reward has positive advantage. Its token predictions gain weight in the policy update."
+          }
+        ],
+        "table": {
+          "caption": "CLEVR-Humans validation · 7,202 questions, thesis Table 6.2",
+          "columns": [
+            "Checkpoint",
+            "Valid programs",
+            "Execution failures",
+            "Annotated-graph accuracy"
+          ],
+          "rows": [
+            [
+              "Before adaptation",
+              "90.5%",
+              "25.5%",
+              "41.4%"
+            ],
+            [
+              "After adaptation",
+              "92.6%",
+              "0.6%",
+              "57.1%"
+            ]
+          ]
+        }
       },
       {
         "heading": "Evaluation & Error Analysis",
         "paragraphs": [
-          "With annotated scene graphs, the system answers almost all evaluated CLEVR questions correctly. Reconstructing those graphs from images introduces a substantial gap. That contrast is the central result: reliable symbolic execution still depends on the quality of the visual representation it receives.",
-          "Human-written questions are a different challenge. Reward-based adaptation improves answer accuracy without requiring target-domain program annotations, but leaves room for richer language coverage."
+          "CLEVR tests compositional questions about synthetic scenes. CoGenT B changes the combinations of shape and color. With annotated graphs, answer accuracy stays above 99% on both sets. With reconstructed graphs it reaches 79% on each.",
+          "Human phrasing changes the picture even when the objects and relations are supplied. Adaptation gains 15.7 percentage points with annotated graphs and 12.9 points end to end. The remaining 11.5-point gap reflects the cost of adding perception to the adapted parser."
         ],
         "chart": {
           "label": "Answer accuracy reported in the bachelor thesis",
@@ -200,22 +424,10 @@ const rawProjects: Project[] = [
           "note": "Thesis-reported results, not a new evaluation. CLEVR uses 1,000 questions for reference graphs and 10,000 questions across 1,000 images for the complete system, so these are not paired per-question comparisons. CoGenT GT uses 5,000 questions; CLEVR-Humans uses 7,202 validation questions."
         },
         "source": {
-          "label": "Result values and evaluation provenance",
+          "label": "Evaluation results",
           "url": "https://github.com/bgdj11/neurosymbolic-vqa/blob/c5ff2d867fe3f9ebc17fd11adbe4a3fafb69b31e/results/thesis_reported.json"
         },
         "navLabel": "Evaluation"
-      },
-      {
-        "heading": "Perception Limitations",
-        "paragraphs": [
-          "On 1,000 perception-test images, object recall reaches 97.5%, yet the exact object count is correct in only 53.0% of scenes. Extra detections, imperfect colors and depth-based relationships can all change the result of an otherwise valid reasoning program.",
-          "The “behind” relation reaches 44.3% accuracy, making spatial perception an especially clear improvement target. The project leaves a modular research platform: better perception or a broader reasoning language can be investigated without replacing the entire system."
-        ],
-        "source": {
-          "label": "English research summary",
-          "url": "https://github.com/bgdj11/neurosymbolic-vqa/blob/c5ff2d867fe3f9ebc17fd11adbe4a3fafb69b31e/docs/one-page-summary.pdf"
-        },
-        "navLabel": "Limitations"
       }
     ],
     "documents": [
@@ -241,24 +453,234 @@ const rawProjects: Project[] = [
         "format": "PDF slides — English",
         "original": "/media/projects/visual-reasoning/presentation-en.pptx",
         "slides": true
+      }
+    ],
+    "cardSummary": "A complete visual reasoning pipeline: CLEVR detector fine-tuning, hybrid YOLO/FastSAM proposals, masks, depth and attributes feed a scene graph that T5-generated programs can query."
+  },
+  photometricStereo,
+  {
+    "id": "botanica",
+    "cardSummary": "Procedural plant generation with stochastic rewriting rules. Interactive controls reshape branches, foliage and colors, producing different plants from the same grammar.",
+    "title": "Botanica Algorithmica",
+    "category": "Graphics",
+    "collection": "Graphics & Computer Vision",
+    "featured": false,
+    "summary": "A procedural plant generator built in Python and Pygame. I extended a branching L-system with weighted rewrite rules, separate leaf and fruit symbols, tapered stems, polygon geometry and animated foliage, then exposed those choices through an interactive editor.",
+    "technologies": [
+      "Python",
+      "Pygame",
+      "L-systems",
+      "NumPy"
+    ],
+    "media": {
+      "id": "botanica-regenerate",
+      "src": "/media/projects/botanica/regenerate.gif",
+      "width": 1360,
+      "height": 750,
+      "poster": "/media/projects/botanica/regenerate-poster.webp",
+      "kind": "gif",
+      "alt": "Recording of new plants being generated in the original Botanica application",
+      "caption": "Original application recording: stochastic rewriting produces different plant forms.",
+      "placeholder": "Recording of new plants being generated in the original Botanica application",
+      "fit": "contain"
+    },
+    "details": [],
+    "links": [
+      {
+        "label": "Source on GitHub",
+        "url": "https://github.com/bgdj11/botanica-algorithmica"
+      }
+    ],
+    "caseStudy": [
+      {
+        "heading": "Extending the L-System Grammar",
+        "navLabel": "Stochastic grammar",
+        "paragraphs": [
+          "The starting idea is a string-rewriting L-system: begin with an axiom, replace its symbols in parallel, then interpret the expanded sentence as drawing instructions. I extended that structure with multiple weighted replacements for the same symbol, so one preset describes a family of plants rather than one fixed silhouette.",
+          "The preset table stores each symbol, its replacement and its probability. A roulette selection samples a random number and walks the cumulative probabilities to choose the production. Symbols without a matching rule pass through unchanged. Repeating the rewrite increases branch depth and the number of places where leaves, fruit or flowers can appear."
+        ],
+        "code": "Example from the first preset:\nF → F[+F]F[-F]G   probability 0.5\nF → F[+F]G        probability 0.5\nG → GG           probability 0.7\nG → [+F-G-F][++GZ] probability 0.3",
+        "source": {
+          "label": "Weighted production presets",
+          "url": "https://github.com/bgdj11/botanica-algorithmica/blob/main/scripts/presets/Presets.py"
+        }
       },
       {
-        "title": "Serbian original presentation",
-        "description": "The original Serbian defense slides.",
-        "url": "/media/projects/visual-reasoning/presentation-sr.pdf",
-        "preview": "/media/projects/visual-reasoning/presentation-sr-slide-1.webp",
-        "format": "PDF slides — Serbian original",
-        "original": "/media/projects/visual-reasoning/presentation-sr.pptx",
-        "slides": true
+        "heading": "From Symbols to Branch Geometry",
+        "navLabel": "Turtle & tapering",
+        "paragraphs": [
+          "A turtle interpreter tracks position and heading. F and X advance a stem; + and - turn it; [ saves the current branch state and ] restores it. I added G for leaves and Z for a fruit or flower, making decorative organs part of the generated structure.",
+          "Turns vary within an angular range instead of using one rigid angle everywhere. Stems are split into short, slightly jittered segments, and nested branches reduce their width by a factor of 0.85. A separate width stack restores the parent thickness when a branch ends. Drawing several progressively narrower colored strokes gives the stems a layered appearance.",
+          "An initial traversal estimates the plant bounds and chooses a scale to fit the canvas. Generation stores the chosen angles, segment positions, organ sizes and color variations; rendering can reuse these arrays without rerolling the whole plant every frame."
+        ],
+        "equations": [
+          {
+            "tex": "\\mathbf p_{k+1}=\\mathbf p_k+s\\begin{bmatrix}\\cos\\theta_k\\\\-\\sin\\theta_k\\end{bmatrix},\\qquad w_d=w_0(0.85)^d",
+            "explanation": "The turtle advances in screen coordinates. Branch depth d controls tapering, while a stack preserves the position, angle and width of the parent branch."
+          }
+        ],
+        "source": {
+          "label": "Generation, branch stacks and layered stem drawing",
+          "url": "https://github.com/bgdj11/botanica-algorithmica/blob/main/scripts/Botanica.py"
+        }
+      },
+      {
+        "heading": "Leaves, Flowers & Motion",
+        "navLabel": "Procedural effects",
+        "paragraphs": [
+          "Leaves and fruit come from polygon presets in local coordinates. A rotation matrix changes orientation, scaling sets the organ size, and translation places it at the current branch position. The generator varies these parameters independently, so adjacent leaves do not look like identical stamps.",
+          "Flowers are built from five circles arranged around a colored center. Their positions are collected during the branch traversal and drawn at the end so petals remain visible over the stems. Palettes loaded from CSV files, plus small per-organ RGB variations, provide different foliage, bark and blossom treatments.",
+          "A sinusoidal contribution changes leaf rotation over time to create a gentle swaying effect. This is a visual animation applied to the generated polygons. The branching grammar still determines the plant structure."
+        ],
+        "media": [
+          {
+            "id": "botanica-development",
+            "src": "/media/projects/botanica/development.gif",
+            "width": 1360,
+            "height": 750,
+            "poster": "/media/projects/botanica/development-poster.webp",
+            "kind": "gif",
+            "alt": "The plant development control changing a generated plant",
+            "caption": "Exploring development stages.",
+            "placeholder": "The plant development control changing a generated plant",
+            "fit": "contain"
+          },
+          {
+            "id": "botanica-leaves",
+            "src": "/media/projects/botanica/leaves.gif",
+            "width": 1360,
+            "height": 750,
+            "poster": "/media/projects/botanica/leaves-poster.webp",
+            "kind": "gif",
+            "alt": "Changing leaf presets in the plant application",
+            "caption": "Changing foliage while exploring the generated structure.",
+            "placeholder": "Changing leaf presets in the plant application",
+            "fit": "contain"
+          }
+        ],
+        "source": {
+          "label": "Leaf polygon presets",
+          "url": "https://github.com/bgdj11/botanica-algorithmica/blob/main/scripts/presets/LeafPresets.py"
+        }
+      },
+      {
+        "heading": "Interactive Generation & Export",
+        "navLabel": "Editor controls",
+        "paragraphs": [
+          "Pygame handles the canvas, sliders and buttons. Generate chooses a new preset and organ treatment; the iteration slider changes structural complexity, while the branch-width slider changes the stem weight. Other controls replace leaf geometry or recolor stems, leaves and fruit/flowers.",
+          "Separating grammar, geometry and appearance makes it possible to explore a plant without changing every layer at once. The application exports the rendered canvas as a PNG. The examples below show how the same renderer supports sparse branching, dense canopies, fruit and flowering forms."
+        ]
+      },
+      {
+        "heading": "Gallery of Generated Plants",
+        "paragraphs": [
+          "Saved outputs from the application show different branching structures and decorative presets. Their individual seed and slider settings were not archived, so these are examples of generated forms rather than a controlled parameter comparison."
+        ],
+        "media": [
+          {
+            "id": "botanica-arched",
+            "src": "/media/projects/botanica/arched.webp",
+            "width": 908,
+            "height": 750,
+            "poster": "/media/projects/botanica/arched-thumb.webp",
+            "alt": "Generated tree with a strongly arched trunk",
+            "caption": "An asymmetric, arched silhouette.",
+            "placeholder": "Generated tree with a strongly arched trunk",
+            "fit": "contain",
+            "shape": "landscape",
+            "background": "#ddd8c8"
+          },
+          {
+            "id": "botanica-branching",
+            "src": "/media/projects/botanica/branching.webp",
+            "width": 908,
+            "height": 750,
+            "poster": "/media/projects/botanica/branching-thumb.webp",
+            "alt": "Generated branching leafy plant",
+            "caption": "A more open branching structure.",
+            "placeholder": "Generated branching leafy plant",
+            "fit": "contain",
+            "shape": "landscape",
+            "background": "#ddd8c8"
+          },
+          {
+            "id": "botanica-flowers",
+            "src": "/media/projects/botanica/flowers.webp",
+            "width": 908,
+            "height": 750,
+            "poster": "/media/projects/botanica/flowers-thumb.webp",
+            "alt": "Generated plant with purple flowers",
+            "caption": "Flower shapes layered over the branch structure.",
+            "placeholder": "Generated plant with purple flowers",
+            "fit": "contain",
+            "shape": "landscape",
+            "background": "#ddd8c8"
+          },
+          {
+            "id": "botanica-fruit",
+            "src": "/media/projects/botanica/fruit.webp",
+            "width": 908,
+            "height": 750,
+            "poster": "/media/projects/botanica/fruit-thumb.webp",
+            "alt": "Generated plant with bright fruit",
+            "caption": "Fruit changes the visual rhythm without replacing the grammar.",
+            "placeholder": "Generated plant with bright fruit",
+            "fit": "contain",
+            "shape": "landscape",
+            "background": "#ddd8c8"
+          },
+          {
+            "id": "botanica-slender",
+            "src": "/media/projects/botanica/slender.webp",
+            "width": 908,
+            "height": 750,
+            "poster": "/media/projects/botanica/slender-thumb.webp",
+            "alt": "A thin upright generated plant",
+            "caption": "A slender alternative from the same drawing system.",
+            "placeholder": "A thin upright generated plant",
+            "fit": "contain",
+            "shape": "landscape",
+            "background": "#ddd8c8"
+          },
+          {
+            "id": "botanica-canopy",
+            "src": "/media/projects/botanica/canopy.webp",
+            "width": 908,
+            "height": 750,
+            "poster": "/media/projects/botanica/canopy-thumb.webp",
+            "alt": "Generated tree with a broad canopy",
+            "caption": "Broad canopy and dense foliage.",
+            "placeholder": "Generated tree with a broad canopy",
+            "fit": "contain",
+            "shape": "landscape",
+            "background": "#ddd8c8"
+          }
+        ],
+        "navLabel": "Plant outputs"
       }
-    ]
+    ],
+    "cardMedia": {
+      "id": "botanica-regenerate",
+      "src": "/media/projects/botanica/development.gif",
+      "width": 1360,
+      "height": 750,
+      "poster": "/media/projects/botanica/regenerate-poster.webp",
+      "kind": "gif",
+      "alt": "Recording of new plants being generated in the original Botanica application",
+      "caption": "Original application recording: stochastic rewriting produces different plant forms.",
+      "placeholder": "Recording of new plants being generated in the original Botanica application",
+      "fit": "contain"
+    }
   },
+  animationLab,
+  shapesLab,
   {
     "id": "federated-actor-learning",
+    "cardSummary": "A custom actor runtime for distributed model training. Compares coordinator-based aggregation with peer-to-peer gossip and explores how data differences affect learning.",
     "title": "Federated Actor Learning",
     "category": "AI",
-    "featured": true,
-    "summary": "A custom actor runtime for federated learning, comparing centrally coordinated aggregation with decentralized CRDT-based gossip.",
+    "featured": false,
+    "summary": "A custom actor system for federated learning. Workers train locally, then combine updates through a central coordinator or by exchanging state with their peers.",
     "technologies": [
       "Python",
       "Asyncio",
@@ -270,6 +692,8 @@ const rawProjects: Project[] = [
     "media": {
       "id": "actor-comparison",
       "src": "/media/projects/diagrams/actor-comparison.svg",
+      "width": 1000,
+      "height": 650,
       "alt": "Coordinated actor roles compared with decentralized gossip peers",
       "placeholder": "Coordinated actor roles compared with decentralized gossip peers",
       "caption": "Architecture comparison based on the implementation.",
@@ -286,8 +710,8 @@ const rawProjects: Project[] = [
       {
         "heading": "Custom Actor Runtime",
         "paragraphs": [
-          "The main deliverable is an asynchronous actor system and two federated coordination designs built on it. Actors own isolated behavior and receive messages through mailboxes; actor references hide whether the recipient is local or reached over TCP.",
-          "The runtime implements serialization and message framing, middleware, optional TLS and supervision. Supervision can restart actor instances inside a live process; it does not restart a failed operating-system process. Pickle-based transport assumes trusted participants and is not a production security boundary."
+          "I built a Python actor runtime around asyncio mailboxes, then used it to implement two ways of coordinating federated training. An actor owns its state and processes received messages; ActorRef.tell sends the same application message whether the recipient is in the same process or on another machine.",
+          "Local delivery enqueues the message directly. Remote delivery serializes the target actor ID and message, prefixes the payload with its byte length, and sends it over a reused TCP connection. Send/receive middleware can inspect or transform traffic, while lifecycle hooks start and stop actor-specific tasks."
         ],
         "navLabel": "Actor runtime",
         "source": {
@@ -296,10 +720,28 @@ const rawProjects: Project[] = [
         }
       },
       {
+        "heading": "What Each Participant Actually Learns",
+        "navLabel": "Local model",
+        "paragraphs": [
+          "EuroSAT satellite images are first passed through a pretrained ResNet18 with its classification head removed. Each image becomes a fixed 512-dimensional feature vector. Federated training updates a NumPy linear softmax classifier on those vectors, rather than retraining the image encoder on every worker.",
+          "Workers receive different class mixtures and synthetic feature shifts: rural classes with haze/noise in region A, urban classes with a color shift in B, and water/agricultural classes with a contrast shift in C. Region D contains all classes without a shift and is used for evaluation. These regions simulate non-identical local data distributions."
+        ],
+        "equations": [
+          {
+            "tex": "p(y\\mid x)=\\operatorname{softmax}(xW+b),\\qquad \\mathcal L_k=-\\frac{1}{n_k}\\sum_j\\log p(y_j\\mid x_j)",
+            "explanation": "Each worker performs mini-batch SGD on cross-entropy using its own feature vectors and labels. Model parameters and sample counts travel between participants; the training records stay local."
+          }
+        ],
+        "source": {
+          "label": "Softmax classifier, SGD and model aggregation",
+          "url": "https://github.com/bgdj11/federated-actor-learning/blob/main/fl/model.py"
+        }
+      },
+      {
         "heading": "Coordinated Training",
         "paragraphs": [
-          "A Provider starts a round and distributes the model to Workers. Each Worker trains on its local feature partition and returns a model update with its sample count. The Aggregator computes sample-weighted FedAvg; an Evaluator assesses the aggregate before another round.",
-          "Round state makes the expected participants and completed updates explicit. This design gives the experiment one orchestration point and a coherent round boundary, at the cost of dependence on that coordinating path."
+          "The Provider registers workers and starts a round by sending TrainRequest with the current weights, local training settings and round identifier. Workers train for the requested local epochs and return ModelUpdate messages containing W, b, their sample count and training metrics.",
+          "Once updates for the round are collected, the Provider asks the Aggregator to combine them. The aggregate is evaluated on region D, recorded in SQLite and distributed for the next round. Explicit round IDs keep this control flow separate from messages belonging to other rounds."
         ],
         "navLabel": "Coordinated training",
         "media": [
@@ -311,15 +753,26 @@ const rawProjects: Project[] = [
             "placeholder": "Coordinated training topology with provider, workers, aggregator and evaluator",
             "fit": "contain",
             "width": 1000,
-            "height": 560
+            "height": 650
+          }
+        ],
+        "equations": [
+          {
+            "tex": "\\theta^{(t+1)}=\\sum_{k\\in S_t}\\frac{n_k}{\\sum_{j\\in S_t}n_j}\\,\\theta_k^{(t+1)}",
+            "explanation": "FedAvg weights each local model by the number of training examples at that worker. Both W and b are averaged, so a worker with twice as many examples has twice the weight."
+          },
+          {
+            "tex": "\\mathcal L_k^{\\mathrm{prox}}=\\mathcal L_k+\\frac{\\mu}{2}\\|\\theta-\\theta^{(t)}\\|_2^2",
+            "explanation": "With mu greater than zero, FedProx penalizes local drift away from the model received at the start of the round. With mu equal to zero, the worker uses ordinary local SGD."
           }
         ]
       },
       {
         "heading": "Asynchronous Gossip & CRDT State",
         "paragraphs": [
-          "Autonomous peers train and exchange state without a central round barrier. Configured seed peers bootstrap connectivity; join messages and peer information propagated through gossip expand each local membership view. Peers may temporarily know different models or participants.",
-          "Each peer publishes its model under a peer-specific key in an LWWMap and recomputes an aggregate from its current view. Lamport timestamps and replica identifiers resolve conflicting writes; tombstones retain deletions during merges. A PNCounter tracks replicated increments and decrements. State convergence is a property of the merge protocol, not evidence that the learned model converges."
+          "In the second design, every peer runs its own training and gossip tasks. Seed endpoints bootstrap discovery; join messages and peer information carried with gossip expand the membership view. There is no Provider deciding when every participant must finish a round.",
+          "After local training, a peer publishes weights and sample count under its own model/<peer-id> key in a last-writer-wins map. Peers exchange and merge this state, then form a sample-weighted aggregate from the most recent model they know for each participant. At any instant, two peers can be training from different, partially stale views.",
+          "Lamport timestamps and replica identifiers give conflicting writes a deterministic order. Tombstones preserve deletions during merges, and a positive/negative counter supplies another replicated state primitive. These CRDT rules let repeated and reordered exchanges reconcile state; the statistical convergence of the classifier remains a separate question."
         ],
         "navLabel": "Gossip & CRDTs",
         "media": [
@@ -331,7 +784,7 @@ const rawProjects: Project[] = [
             "placeholder": "Three peers exchanging model state without a central coordinator",
             "fit": "contain",
             "width": 1000,
-            "height": 560
+            "height": 650
           }
         ],
         "source": {
@@ -342,8 +795,8 @@ const rawProjects: Project[] = [
       {
         "heading": "Persistence & Recovery",
         "paragraphs": [
-          "SQLite stores coordinated round records and gossip snapshots. A restarting peer restores its LWWMap and PNCounter snapshot before continuing training and exchange. WAL-backed storage separates durable checkpoints from transient mailbox traffic.",
-          "A snapshot restores recorded progress, not every message that may have been in flight. Experiments must distinguish actor restart, process restart, lost updates and eventual state reconciliation."
+          "SQLite persists coordinated round records, evaluation metrics and gossip snapshots. A peer can restore its replicated map and counter after restarting instead of beginning with an empty local view. WAL mode supports the storage workflow alongside ongoing training.",
+          "A Supervisor sends periodic HealthPing messages and expects HealthAck responses. Repeated missed acknowledgements trigger an actor restart inside the live Python process. This covers actor lifecycle recovery; a stopped operating-system process still needs an external restart."
         ],
         "navLabel": "Recovery",
         "source": {
@@ -354,8 +807,8 @@ const rawProjects: Project[] = [
       {
         "heading": "Verification & Coordination Trade-offs",
         "paragraphs": [
-          "The repository contains tests for local actors, remote messaging, middleware, TLS, supervision, CRDT merging, persistence and cross-process gossip integration. These are inspected test cases; the portfolio does not present a newly executed test run or a throughput benchmark.",
-          "Coordinated rounds simplify aggregation and evaluation. Gossip removes the shared round barrier but introduces stale local views and more complex recovery semantics. No archived convergence history supports a claim that either design is faster, more accurate or more scalable."
+          "The two modes expose different engineering choices: coordinated rounds make completion, aggregation and evaluation easy to follow; gossip allows peers to continue independently but requires handling stale views, membership changes and snapshot recovery.",
+          "The repository includes unit and integration cases for actor delivery, remote transport, middleware, supervision, CRDT merges, persistence and cross-process gossip. The plots below inspect the input distributions; they are not a benchmark claiming that one coordination strategy converges faster."
         ],
         "navLabel": "Verification",
         "source": {
@@ -375,6 +828,8 @@ const rawProjects: Project[] = [
           {
             "id": "federated-actor-learning-pca",
             "src": "/media/projects/federated-actor-learning/pca.webp",
+            "width": 989,
+            "height": 790,
             "poster": "/media/projects/federated-actor-learning/pca-thumb.webp",
             "alt": "PCA projection of four regional feature groups",
             "caption": "Saved notebook PCA projection: 2,000 samples across four regions.",
@@ -385,6 +840,8 @@ const rawProjects: Project[] = [
           {
             "id": "federated-actor-learning-tsne",
             "src": "/media/projects/federated-actor-learning/tsne.webp",
+            "width": 989,
+            "height": 790,
             "poster": "/media/projects/federated-actor-learning/tsne-thumb.webp",
             "alt": "t-SNE projection of the same sampled regional features",
             "caption": "t-SNE offers a second view of local neighborhood structure; distances are not an accuracy score.",
@@ -395,6 +852,8 @@ const rawProjects: Project[] = [
           {
             "id": "federated-actor-learning-feature-magnitude",
             "src": "/media/projects/federated-actor-learning/feature-magnitude.webp",
+            "width": 989,
+            "height": 490,
             "poster": "/media/projects/federated-actor-learning/feature-magnitude-thumb.webp",
             "alt": "Feature magnitude distributions by region",
             "caption": "The transformations also change the distribution of feature-vector magnitudes.",
@@ -405,6 +864,8 @@ const rawProjects: Project[] = [
           {
             "id": "federated-actor-learning-similarity",
             "src": "/media/projects/federated-actor-learning/similarity.webp",
+            "width": 753,
+            "height": 590,
             "poster": "/media/projects/federated-actor-learning/similarity-thumb.webp",
             "alt": "Cosine similarity between regional feature centroids",
             "caption": "Centroid similarity summarizes regional differences while hiding variation within each group.",
@@ -422,6 +883,8 @@ const rawProjects: Project[] = [
     "cardMedia": {
       "id": "actor-comparison",
       "src": "/media/projects/diagrams/actor-cover.svg",
+      "width": 1000,
+      "height": 540,
       "alt": "Coordinated actor roles compared with decentralized gossip peers",
       "placeholder": "Coordinated actor roles compared with decentralized gossip peers",
       "caption": "Architecture comparison based on the implementation.",
@@ -429,197 +892,13 @@ const rawProjects: Project[] = [
     }
   },
   {
-    "id": "botanica",
-    "title": "Botanica Algorithmica",
-    "category": "Graphics",
-    "collection": "Graphics & Computer Vision",
-    "featured": false,
-    "summary": "Interactive 2D plant generation using stochastic L-systems, procedural branching and adjustable growth and appearance.",
-    "technologies": [
-      "Python",
-      "Pygame",
-      "L-systems",
-      "NumPy"
-    ],
-    "media": {
-      "id": "botanica-regenerate",
-      "src": "/media/projects/botanica/regenerate.gif",
-      "poster": "/media/projects/botanica/regenerate-poster.webp",
-      "kind": "gif",
-      "alt": "Recording of new plants being generated in the original Botanica application",
-      "caption": "Original application recording: stochastic rewriting produces different plant forms.",
-      "placeholder": "Recording of new plants being generated in the original Botanica application",
-      "fit": "contain"
-    },
-    "details": [],
-    "links": [
-      {
-        "label": "Source on GitHub",
-        "url": "https://github.com/bgdj11/botanica-algorithmica"
-      }
-    ],
-    "caseStudy": [
-      {
-        "heading": "Stochastic L-System Rewriting",
-        "paragraphs": [
-          "Each plant starts from an axiom and a preset collection of production rules. At every development iteration, the generator replaces each matching symbol using roulette selection over the rule probabilities. Unmatched symbols remain unchanged.",
-          "Preset 1 begins with F. Two F productions are equally likely: F[+F]F[-F]G and F[+F]G. Subsequent rewriting of F, G and Z grows the sentence into a branching structure; repeated generation can change the shape even with the same preset."
-        ],
-        "navLabel": "L-system",
-        "code": "Preset 1 — first rewrite\nAxiom: F\nF → F[+F]F[-F]G   probability 0.5\nF → F[+F]G        probability 0.5",
-        "source": {
-          "label": "Original axioms and weighted productions",
-          "url": "https://github.com/bgdj11/botanica-algorithmica/blob/f252b9a70ace6d2262f70842660d10924a8a803c/scripts/presets/Presets.py"
-        }
-      },
-      {
-        "heading": "From Symbols to 2D Geometry",
-        "paragraphs": [
-          "The interpreter advances through the rewritten sentence, drawing stem segments and turning the heading. Opening brackets push the current drawing state onto a stack; closing brackets restore it, allowing branches to emerge from a shared point.",
-          "A geometry pass estimates bounds to fit the result into the drawing area. Leaves, flowers and fruit decorate the structure using preset shapes and variations in scale and color. The algorithm generates a drawing from a grammar rather than reconstructing a particular real plant."
-        ],
-        "navLabel": "Geometry",
-        "source": {
-          "label": "Growth and drawing implementation",
-          "url": "https://github.com/bgdj11/botanica-algorithmica/blob/f252b9a70ace6d2262f70842660d10924a8a803c/scripts/Botanica.py"
-        }
-      },
-      {
-        "heading": "Growth & Appearance Controls",
-        "paragraphs": [
-          "The development slider controls rewrite iterations; the growth control adjusts segment geometry. Leaf presets and stem, foliage, flower and fruit colors change the appearance without replacing the branching grammar. These recordings are from the original Pygame interface."
-        ],
-        "media": [
-          {
-            "id": "botanica-development",
-            "src": "/media/projects/botanica/development.gif",
-            "poster": "/media/projects/botanica/development-poster.webp",
-            "kind": "gif",
-            "alt": "The plant development control changing a generated plant",
-            "caption": "Exploring development stages.",
-            "placeholder": "The plant development control changing a generated plant",
-            "fit": "contain"
-          },
-          {
-            "id": "botanica-leaves",
-            "src": "/media/projects/botanica/leaves.gif",
-            "poster": "/media/projects/botanica/leaves-poster.webp",
-            "kind": "gif",
-            "alt": "Changing leaf presets in the plant application",
-            "caption": "Changing foliage while exploring the generated structure.",
-            "placeholder": "Changing leaf presets in the plant application",
-            "fit": "contain"
-          }
-        ],
-        "navLabel": "Controls"
-      },
-      {
-        "heading": "Gallery of Generated Plants",
-        "paragraphs": [
-          "Saved outputs from the application show different branching structures and decorative presets. Their individual seed and slider settings were not archived, so these are examples of generated forms rather than a controlled parameter comparison."
-        ],
-        "media": [
-          {
-            "id": "botanica-arched",
-            "src": "/media/projects/botanica/arched.webp",
-            "poster": "/media/projects/botanica/arched-thumb.webp",
-            "alt": "Generated tree with a strongly arched trunk",
-            "caption": "An asymmetric, arched silhouette.",
-            "placeholder": "Generated tree with a strongly arched trunk",
-            "fit": "contain",
-            "shape": "landscape",
-            "background": "#ddd8c8"
-          },
-          {
-            "id": "botanica-branching",
-            "src": "/media/projects/botanica/branching.webp",
-            "poster": "/media/projects/botanica/branching-thumb.webp",
-            "alt": "Generated branching leafy plant",
-            "caption": "A more open branching structure.",
-            "placeholder": "Generated branching leafy plant",
-            "fit": "contain",
-            "shape": "landscape",
-            "background": "#ddd8c8"
-          },
-          {
-            "id": "botanica-flowers",
-            "src": "/media/projects/botanica/flowers.webp",
-            "poster": "/media/projects/botanica/flowers-thumb.webp",
-            "alt": "Generated plant with purple flowers",
-            "caption": "Flower shapes layered over the branch structure.",
-            "placeholder": "Generated plant with purple flowers",
-            "fit": "contain",
-            "shape": "landscape",
-            "background": "#ddd8c8"
-          },
-          {
-            "id": "botanica-fruit",
-            "src": "/media/projects/botanica/fruit.webp",
-            "poster": "/media/projects/botanica/fruit-thumb.webp",
-            "alt": "Generated plant with bright fruit",
-            "caption": "Fruit changes the visual rhythm without replacing the grammar.",
-            "placeholder": "Generated plant with bright fruit",
-            "fit": "contain",
-            "shape": "landscape",
-            "background": "#ddd8c8"
-          },
-          {
-            "id": "botanica-slender",
-            "src": "/media/projects/botanica/slender.webp",
-            "poster": "/media/projects/botanica/slender-thumb.webp",
-            "alt": "A thin upright generated plant",
-            "caption": "A slender alternative from the same drawing system.",
-            "placeholder": "A thin upright generated plant",
-            "fit": "contain",
-            "shape": "landscape",
-            "background": "#ddd8c8"
-          },
-          {
-            "id": "botanica-canopy",
-            "src": "/media/projects/botanica/canopy.webp",
-            "poster": "/media/projects/botanica/canopy-thumb.webp",
-            "alt": "Generated tree with a broad canopy",
-            "caption": "Broad canopy and dense foliage.",
-            "placeholder": "Generated tree with a broad canopy",
-            "fit": "contain",
-            "shape": "landscape",
-            "background": "#ddd8c8"
-          }
-        ],
-        "navLabel": "Plant outputs"
-      },
-      {
-        "heading": "Implementation & Limits",
-        "paragraphs": [
-          "The implementation uses Python, Pygame and NumPy for rewriting, geometry and drawing. Weighted productions and angle/color variation create repeatable structural motifs with local randomness. The application saves rendered plants as PNG files.",
-          "This is 2D procedural art, not a physical growth or biological simulation. More rewrite iterations expand the command sequence rapidly; a useful improvement would be explicit generation budgets and stored seeds for reproducible comparisons."
-        ],
-        "source": {
-          "label": "Growth and drawing implementation",
-          "url": "https://github.com/bgdj11/botanica-algorithmica/blob/f252b9a70ace6d2262f70842660d10924a8a803c/scripts/Botanica.py"
-        },
-        "navLabel": "Limits"
-      }
-    ],
-    "cardMedia": {
-      "id": "botanica-canopy",
-      "src": "/media/projects/botanica/canopy.webp",
-      "poster": "/media/projects/botanica/canopy-thumb.webp",
-      "alt": "Generated tree with a broad canopy",
-      "caption": "Broad canopy and dense foliage.",
-      "placeholder": "Generated tree with a broad canopy",
-      "fit": "contain",
-      "shape": "landscape",
-      "background": "#ddd8c8"
-    }
-  },
-  {
     "id": "vision-studies",
+    "cardSummary": "Classical OpenCV pipelines for object counting in images and gameplay. Combines segmentation, contours and motion tracking to detect objects and count line crossings.",
     "title": "Classical Computer Vision",
     "category": "Vision",
     "collection": "Graphics & Computer Vision",
     "featured": false,
-    "summary": "Classical OpenCV pipelines for counting objects in images and tracking boundary crossings in video, with inspectable intermediate results.",
+    "summary": "Two OpenCV experiments count ducks in still images and track Buzzy Beetles as they cross a line in gameplay footage.",
     "technologies": [
       "Python",
       "OpenCV",
@@ -630,6 +909,8 @@ const rawProjects: Project[] = [
     "media": {
       "id": "classical-vision-duck-results",
       "src": "/media/projects/classical-vision/duck-edge-results.webp",
+      "width": 1500,
+      "height": 564,
       "poster": "/media/projects/classical-vision/duck-edge-results-thumb.webp",
       "alt": "Ten duck-counting examples with detected contours highlighted in magenta",
       "placeholder": "Duck-counting results with detected contours",
@@ -662,6 +943,8 @@ const rawProjects: Project[] = [
           {
             "id": "classical-vision-duck-contours",
             "src": "/media/projects/classical-vision/duck-contours.webp",
+            "width": 888,
+            "height": 790,
             "poster": "/media/projects/classical-vision/duck-contours-thumb.webp",
             "alt": "Duck candidates selected from contours",
             "caption": "Selected contours after filtering. Original notebook output; Where Serbian labels appear, “detektovano” means detected, “predikcija” predicted, and “stvarno” actual.",
@@ -672,6 +955,8 @@ const rawProjects: Project[] = [
           {
             "id": "classical-vision-duck-threshold-contours",
             "src": "/media/projects/classical-vision/duck-threshold-contours.webp",
+            "width": 765,
+            "height": 790,
             "poster": "/media/projects/classical-vision/duck-threshold-contours-thumb.webp",
             "alt": "Threshold-based duck detections within a region of interest",
             "caption": "Threshold-based detections and the region used for filtering. Original notebook output; Where Serbian labels appear, “detektovano” means detected, “predikcija” predicted, and “stvarno” actual.",
@@ -682,6 +967,8 @@ const rawProjects: Project[] = [
           {
             "id": "classical-vision-duck-edge-results",
             "src": "/media/projects/classical-vision/duck-edge-results.webp",
+            "width": 1500,
+            "height": 564,
             "poster": "/media/projects/classical-vision/duck-edge-results-thumb.webp",
             "alt": "Results of edge-based counting across all ten images",
             "caption": "Edge-based results across the complete image set. Original notebook output; Where Serbian labels appear, “detektovano” means detected, “predikcija” predicted, and “stvarno” actual.",
@@ -692,6 +979,8 @@ const rawProjects: Project[] = [
           {
             "id": "classical-vision-duck-threshold-results",
             "src": "/media/projects/classical-vision/duck-threshold-results.webp",
+            "width": 1500,
+            "height": 605,
             "poster": "/media/projects/classical-vision/duck-threshold-results-thumb.webp",
             "alt": "Threshold-based counting across all ten images",
             "caption": "Threshold-based results across the same ten images. Original notebook output; Where Serbian labels appear, “detektovano” means detected, “predikcija” predicted, and “stvarno” actual.",
@@ -711,6 +1000,8 @@ const rawProjects: Project[] = [
             "media": {
               "id": "classical-vision-duck-edges",
               "src": "/media/projects/classical-vision/duck-edges.webp",
+              "width": 888,
+              "height": 790,
               "poster": "/media/projects/classical-vision/duck-edges-thumb.webp",
               "alt": "Canny edge output for an illustrated duck-counting image",
               "caption": "Method 1: edges preserve outlines but also include background detail. Original notebook output; Where Serbian labels appear, “detektovano” means detected, “predikcija” predicted, and “stvarno” actual.",
@@ -724,6 +1015,8 @@ const rawProjects: Project[] = [
             "media": {
               "id": "classical-vision-duck-threshold",
               "src": "/media/projects/classical-vision/duck-threshold.webp",
+              "width": 765,
+              "height": 790,
               "poster": "/media/projects/classical-vision/duck-threshold-thumb.webp",
               "alt": "Otsu binary threshold output",
               "caption": "Method 2: binary regions offer a different separation of ducks and background. Original notebook output; Where Serbian labels appear, “detektovano” means detected, “predikcija” predicted, and “stvarno” actual.",
@@ -779,6 +1072,8 @@ const rawProjects: Project[] = [
           {
             "id": "classical-vision-beetle-foreground",
             "src": "/media/projects/classical-vision/beetle-foreground.webp",
+            "width": 1500,
+            "height": 910,
             "poster": "/media/projects/classical-vision/beetle-foreground-thumb.webp",
             "alt": "Foreground subtraction masks for four video frames",
             "caption": "Foreground subtraction isolates movement but retains some artifacts. Original notebook output; Where Serbian labels appear, “detektovano” means detected, “predikcija” predicted, and “stvarno” actual.",
@@ -789,6 +1084,8 @@ const rawProjects: Project[] = [
           {
             "id": "classical-vision-beetle-color",
             "src": "/media/projects/classical-vision/beetle-color.webp",
+            "width": 1500,
+            "height": 910,
             "poster": "/media/projects/classical-vision/beetle-color-thumb.webp",
             "alt": "Blue-color masks for game video frames",
             "caption": "Color masking provides a second cue, including some unwanted background regions. Original notebook output; Where Serbian labels appear, “detektovano” means detected, “predikcija” predicted, and “stvarno” actual.",
@@ -799,6 +1096,8 @@ const rawProjects: Project[] = [
           {
             "id": "classical-vision-beetle-detection",
             "src": "/media/projects/classical-vision/beetle-detection.webp",
+            "width": 1500,
+            "height": 931,
             "poster": "/media/projects/classical-vision/beetle-detection-thumb.webp",
             "alt": "Detected beetles with boxes across video frames",
             "caption": "Detections after combining masks and filtering contours. Original notebook output; Where Serbian labels appear, “detektovano” means detected, “predikcija” predicted, and “stvarno” actual.",
@@ -809,6 +1108,8 @@ const rawProjects: Project[] = [
           {
             "id": "classical-vision-beetle-crossings",
             "src": "/media/projects/classical-vision/beetle-crossings.webp",
+            "width": 1500,
+            "height": 449,
             "poster": "/media/projects/classical-vision/beetle-crossings-thumb.webp",
             "alt": "Tracked beetles at boundary crossing events",
             "caption": "Selected crossing events from the notebook. Original notebook output; Where Serbian labels appear, “detektovano” means detected, “predikcija” predicted, and “stvarno” actual.",
@@ -819,6 +1120,8 @@ const rawProjects: Project[] = [
           {
             "id": "classical-vision-beetle-counts",
             "src": "/media/projects/classical-vision/beetle-counts.webp",
+            "width": 1389,
+            "height": 590,
             "poster": "/media/projects/classical-vision/beetle-counts-thumb.webp",
             "alt": "True and predicted counts for ten Buzzy Beetle videos",
             "caption": "Saved per-video comparison: eight exact predictions, two misses of one object. Original notebook output; Where Serbian labels appear, “detektovano” means detected, “predikcija” predicted, and “stvarno” actual.",
@@ -831,6 +1134,7 @@ const rawProjects: Project[] = [
           "label": "Tracking notebook and evaluation",
           "url": "https://github.com/bgdj11/soft-computing-vision-projects/blob/ea455f1ba54bb01db668930946afbf377923805b/buzzy_beetle_counter_visualization.ipynb"
         },
+        "layout": "sequence",
         "navLabel": "Video tracking"
       },
       {
@@ -841,15 +1145,23 @@ const rawProjects: Project[] = [
         ],
         "navLabel": "Limitations"
       }
-    ]
+    ],
+    "cardMedia": {
+      "id": "duck-contours",
+      "src": "/media/projects/classical-vision/beetle-frames.webp",
+      "alt": "Binocular gameplay frames from the moving-character counting experiment",
+      "placeholder": "Gameplay counting experiment",
+      "fit": "contain"
+    }
   },
   {
     "id": "checkmate",
+    "cardSummary": "A hackathon browser extension for investigating potential scams. Connects page content with relevant Reddit discussions through semantic search and AI-assisted risk analysis.",
     "title": "CheckMate",
     "category": "AI",
     "collection": "AI & Other Projects",
     "featured": false,
-    "summary": "A hackathon prototype combining web-page signals, semantic retrieval of community discussions and LLM-assisted risk analysis.",
+    "summary": "A hackathon prototype that pairs a web page with related Reddit discussions to help investigate potential scams.",
     "contribution": "Backend and AI development lead in a 36-hour team hackathon",
     "technologies": [
       "Python",
@@ -863,6 +1175,8 @@ const rawProjects: Project[] = [
     "media": {
       "id": "checkmate-pipeline",
       "src": "/media/projects/diagrams/checkmate-pipeline.svg",
+      "width": 1000,
+      "height": 660,
       "alt": "Evidence indexing, retrieval, page analysis and API integration",
       "placeholder": "Evidence indexing, retrieval, page analysis and API integration",
       "caption": "Architecture illustration, not an observed risk score.",
@@ -891,8 +1205,8 @@ const rawProjects: Project[] = [
             "placeholder": "CheckMate logo",
             "caption": "Original hackathon project identity.",
             "fit": "contain",
-            "width": 500,
-            "height": 200
+            "width": 378,
+            "height": 311
           }
         ]
       },
@@ -953,278 +1267,13 @@ const rawProjects: Project[] = [
     }
   },
   {
-    "id": "social-moderation",
-    "title": "Rule-Based Social Moderation",
-    "category": "AI",
-    "collection": "AI & Other Projects",
-    "featured": false,
-    "summary": "A Drools rule engine for explainable feed recommendations and temporal moderation based on user events.",
-    "technologies": [
-      "Java",
-      "Drools",
-      "Spring Boot",
-      "Angular"
-    ],
-    "media": {
-      "id": "drools-engine",
-      "src": "/media/projects/diagrams/drools-engine.svg",
-      "alt": "Application facts enter Drools working memory; agenda groups produce restrictions and recommendations",
-      "placeholder": "Application facts enter Drools working memory; agenda groups produce restrictions and recommendations",
-      "caption": "Rule-engine architecture derived from the Spring services and KJAR.",
-      "fit": "contain"
-    },
-    "details": [],
-    "links": [
-      {
-        "label": "Source on GitHub",
-        "url": "https://github.com/bgdj11/social-moderation-platform"
-      }
-    ],
-    "caseStudy": [
-      {
-        "heading": "Facts, Working Memory & Agenda Groups",
-        "paragraphs": [
-          "Java/Spring services assemble user profiles, ReportEvent and BlockEvent objects, feed context and candidate posts. The .drl rule sets are packaged in a KJAR and evaluated in a KIE session: inserted facts enter working memory, matching conditions activate rules, and fired rules produce restrictions or scored recommendations.",
-          "Moderation focuses user-moderation. FeedService places recommendation agenda groups on the focus stack in reverse order, so validation runs before routing, scoring and output. The friends feed has a separate feed-friends-select path."
-        ],
-        "navLabel": "Drools engine",
-        "source": {
-          "label": "Fact insertion and agenda execution",
-          "url": "https://github.com/bgdj11/social-moderation-platform/blob/2c5628fb28d2dc6f367458535149121ca5eda9b2/kjar-example/drools-spring-app/src/main/java/sbnz/integracija/example/service/FeedService.java"
-        }
-      },
-      {
-        "heading": "Temporal Moderation Policies",
-        "paragraphs": [
-          "Report and block facts are timestamped events. Sliding windows and accumulate expressions count matching events over a defined interval; rules create posting or login restrictions with explicit expiry times. The inequalities below follow the executable rules."
-        ],
-        "navLabel": "Temporal policies",
-        "table": {
-          "caption": "Implemented restrictions",
-          "columns": [
-            "Events in window",
-            "Restriction",
-            "Duration"
-          ],
-          "rows": [
-            [
-              "> 5 reports / 24 h",
-              "Posting",
-              "24 h"
-            ],
-            [
-              "> 8 reports / 48 h",
-              "Posting",
-              "48 h"
-            ],
-            [
-              "> 4 blocks / 24 h",
-              "Posting",
-              "24 h"
-            ],
-            [
-              "> 2 blocks / 48 h AND > 4 reports / 24 h",
-              "Login",
-              "48 h"
-            ],
-            [
-              "> 3 blocks / 6 h",
-              "Posting",
-              "12 h"
-            ],
-            [
-              "> 12 reports / 7 d",
-              "Login",
-              "72 h"
-            ]
-          ]
-        },
-        "source": {
-          "label": "Moderation rules and thresholds",
-          "url": "https://github.com/bgdj11/social-moderation-platform/blob/2c5628fb28d2dc6f367458535149121ca5eda9b2/kjar-example/drools-spring-kjar/src/main/resources/sbnz/integracija/user-moderation-rules.drl"
-        }
-      },
-      {
-        "heading": "Recommendation Routing & Scoring",
-        "paragraphs": [
-          "The router selects BASE when a user has friends or authored posts; otherwise it selects NEW. BASE adds explicit one-point contributions for recency, liked/authored hashtags, popular posts, popular hashtags and a popularity/liked-tag combination.",
-          "NEW uses similar-user and liked-post-overlap conditions, including similarity thresholds of 0.5 and 0.7. Rules accumulate transparent reasons, not a learned ranking score. Discovery excludes self/friend authors; the separate friends-feed path excludes blocked authors. These guards should not be conflated."
-        ],
-        "navLabel": "Recommendations",
-        "media": [
-          {
-            "id": "drools-recommendations",
-            "src": "/media/projects/diagrams/drools-recommendations.svg",
-            "alt": "Existing-user and new-user recommendation branches and their scoring factors",
-            "placeholder": "Existing-user and new-user recommendation branches and their scoring factors",
-            "caption": "Recommendation rule map. Conditions and one-point contributions come from feed-recommend-rules.drl.",
-            "fit": "contain"
-          }
-        ],
-        "source": {
-          "label": "Recommendation scoring rules",
-          "url": "https://github.com/bgdj11/social-moderation-platform/blob/2c5628fb28d2dc6f367458535149121ca5eda9b2/kjar-example/drools-spring-kjar/src/main/resources/sbnz/integracija/feed-recommend-rules.drl"
-        }
-      },
-      {
-        "heading": "Illustrative Rule Walkthrough",
-        "paragraphs": [
-          "Consider six report events inside the trailing 24-hour window. The strict “more than five” threshold is satisfied, so the matching rule can impose a 24-hour posting restriction with a reason and expiry. Five matching events would not trigger that rule.",
-          "The timeline is an illustration of this policy, not a recorded moderation incident. Other rules may also activate when their own conditions are met."
-        ],
-        "navLabel": "Policy example",
-        "media": [
-          {
-            "id": "moderation-timeline",
-            "src": "/media/projects/diagrams/moderation-timeline.svg",
-            "alt": "Six example reports inside a 24-hour window trigger the greater-than-five rule",
-            "placeholder": "Six example reports inside a 24-hour window trigger the greater-than-five rule",
-            "caption": "Illustrative timestamps for an actual implemented rule; no real users or production events.",
-            "fit": "contain"
-          }
-        ]
-      },
-      {
-        "heading": "Integration & Limitations",
-        "paragraphs": [
-          "The project demonstrates rule authoring, temporal inference and Spring integration; archived tests exercise moderation policies. Explicit rules make decisions inspectable, but do not establish moderation fairness or recommendation quality.",
-          "Thresholds can be exploited by coordinated reports and require policy review. There are no real-traffic experiments or relevance judgments here to justify performance or quality claims."
-        ],
-        "navLabel": "Limits"
-      }
-    ]
-  },
-  {
-    "id": "sentiment-chatbot",
-    "title": "Sentiment-Aware Chatbot",
-    "category": "AI",
-    "collection": "AI & Other Projects",
-    "featured": false,
-    "summary": "A custom Rasa NLU pipeline combining spelling correction, fine-tuned BERT sentiment classification and rule-conditioned dialogue actions.",
-    "technologies": [
-      "Python",
-      "Rasa",
-      "BERT",
-      "PyTorch",
-      "Transformers"
-    ],
-    "media": {
-      "id": "rasa-pipeline",
-      "src": "/media/projects/diagrams/rasa-pipeline.svg",
-      "alt": "Actual Rasa configuration order with BERT sentiment and intent inputs feeding response selection",
-      "placeholder": "Actual Rasa configuration order with BERT sentiment and intent inputs feeding response selection",
-      "caption": "Pipeline illustration based on config.yml and the custom action.",
-      "fit": "contain"
-    },
-    "details": [],
-    "links": [
-      {
-        "label": "Source on GitHub",
-        "url": "https://github.com/bgdj11/rasa-sentiment-chatbot"
-      }
-    ],
-    "caseStudy": [
-      {
-        "heading": "Custom Rasa NLU Pipeline",
-        "paragraphs": [
-          "The configured sequence is WhitespaceTokenizer → SpellCheckerComponent → EmotionAnalyzer → CountVectorsFeaturizer → DIETClassifier → ResponseSelector → FallbackClassifier. The spell component replaces words using a corrections.txt dictionary and updates message text; it is not a learned spelling model.",
-          "EmotionAnalyzer applies a fine-tuned bert-base-uncased classifier and attaches positive or negative to message.emotion. DIET separately classifies intent. The spelling component occurs after tokenization and does not explicitly rebuild tokens, an integration detail worth correcting before broader evaluation."
-        ],
-        "navLabel": "NLU pipeline",
-        "source": {
-          "label": "Actual component and dialogue-policy configuration",
-          "url": "https://github.com/bgdj11/rasa-sentiment-chatbot/blob/8bc1bb417c42cdae446647878da6073fae92732c/chatbot/config.yml"
-        }
-      },
-      {
-        "heading": "BERT Sentiment Fine-Tuning",
-        "paragraphs": [
-          "The notebook uses a 20,000-text sample from Sentiment140, split 80/20, and fine-tunes bert-base-uncased for three epochs. The saved evaluation is on 4,000 held-out texts.",
-          "These figures describe positive/negative text classification. They do not measure how helpful, natural or emotionally appropriate a whole conversation is."
-        ],
-        "chart": {
-          "label": "Saved sentiment-classifier evaluation",
-          "unit": "%",
-          "max": 100,
-          "series": [
-            "Score"
-          ],
-          "rows": [
-            {
-              "label": "Accuracy",
-              "values": [
-                75.475
-              ]
-            },
-            {
-              "label": "Weighted precision",
-              "values": [
-                75.5875
-              ]
-            },
-            {
-              "label": "Weighted recall",
-              "values": [
-                75.475
-              ]
-            },
-            {
-              "label": "Weighted F1",
-              "values": [
-                75.4316
-              ]
-            }
-          ],
-          "note": "Converted to percentages from the notebook’s stored evaluation output. No retraining was performed for this portfolio. Precision, recall and F1 use weighted averaging.",
-          "display": "table"
-        },
-        "source": {
-          "label": "Training notebook and saved metrics",
-          "url": "https://github.com/bgdj11/rasa-sentiment-chatbot/blob/8bc1bb417c42cdae446647878da6073fae92732c/src/emotions.ipynb"
-        },
-        "navLabel": "Fine-tuning"
-      },
-      {
-        "heading": "Sentiment-Aware Action Selection",
-        "paragraphs": [
-          "The custom action reads the latest intent and emotion and selects utter_<intent>_positive or utter_<intent>_negative from the domain. BERT supplies a classification label; it does not generate the reply.",
-          "The action’s non-positive branch includes missing/neutral emotion, so it falls back to a negative response variant. Dialogue behavior remains controlled by predefined responses and Rasa policies."
-        ],
-        "navLabel": "Actions",
-        "source": {
-          "label": "Sentiment-conditioned response action",
-          "url": "https://github.com/bgdj11/rasa-sentiment-chatbot/blob/8bc1bb417c42cdae446647878da6073fae92732c/chatbot/actions/actions.py"
-        }
-      },
-      {
-        "heading": "Example Interaction & Limitations",
-        "paragraphs": [
-          "The original terminal capture records an imperfect response: “hello” receives “Hi there, friend. Sorry if things aren’t great.” That is evidence of tone mismatch, not of emotional understanding.",
-          "Two labels cannot represent neutral, mixed or changing sentiment. The saved classification metrics describe held-out Sentiment140 texts, not conversational usefulness. Evaluating complete dialogue turns and handling neutral/uncertain inputs would be separate next steps."
-        ],
-        "navLabel": "Conversation",
-        "media": [
-          {
-            "id": "sentiment-chatbot-conversation",
-            "src": "/media/projects/sentiment-chatbot/conversation.webp",
-            "poster": "/media/projects/sentiment-chatbot/conversation-thumb.webp",
-            "alt": "Recorded chatbot terminal session with different responses",
-            "caption": "Original repository screenshot. It also shows imperfect tone selection, an important boundary of the approach.",
-            "placeholder": "Recorded chatbot terminal session with different responses",
-            "fit": "contain",
-            "shape": "landscape"
-          }
-        ]
-      }
-    ]
-  },
-  {
     "id": "bunhub",
+    "cardSummary": "An Angular/Spring platform covering social feeds, maps and live chat, with PostgreSQL transactions, cached analytics, RabbitMQ integrations, a custom queue service and background jobs.",
     "title": "BunHub",
     "category": "Other",
     "collection": "AI & Other Projects",
     "featured": false,
-    "summary": "A full-stack social platform exploring real-time messaging, asynchronous services, caching, concurrency and monitoring.",
+    "summary": "A full-stack social platform built with Angular, Spring Boot and PostgreSQL. Posts, feeds, geolocation and group chat connect to account activation, transactional data updates, cached analytics, asynchronous integrations and scheduled maintenance.",
     "technologies": [
       "Java",
       "Spring Boot",
@@ -1236,6 +1285,8 @@ const rawProjects: Project[] = [
     "media": {
       "id": "bunhub-system",
       "src": "/media/projects/diagrams/bunhub-system.svg",
+      "width": 1000,
+      "height": 690,
       "alt": "Angular, Spring application services, PostgreSQL, RabbitMQ and observability with actual connections",
       "placeholder": "Angular, Spring application services, PostgreSQL, RabbitMQ and observability with actual connections",
       "caption": "System architecture illustration. The custom in-memory queue is distinct from RabbitMQ.",
@@ -1250,24 +1301,80 @@ const rawProjects: Project[] = [
     ],
     "caseStudy": [
       {
-        "heading": "Application & System Architecture",
+        "heading": "A Social Application with Several Connected Systems",
+        "navLabel": "Architecture",
         "paragraphs": [
-          "Angular provides the social interface and Spring Boot organizes authentication, posts, follows, chat, care-location and maintenance services over PostgreSQL. Photos, geolocation and conversations provide the application context for studying concurrency and asynchronous work.",
-          "The architecture above separates HTTP application calls, live WebSocket delivery, broker-backed integrations and process-local caches. The repository also contains an educational queue service; it is not interchangeable with RabbitMQ."
+          "BunHub combines a browser application with a Spring Boot backend organized into controllers, services, DTO mappers and repositories. Angular handles the views and client interactions; application services coordinate domain operations; PostgreSQL stores accounts, content, relationships, locations and conversations.",
+          "The application covers registration and email activation, profiles, image posts, follows, a personalized feed, likes and comments, location-based discovery, group chat and administrative views. These features exercise different implementation paths: HTTP requests for durable changes, WebSockets for live delivery, and message queues for external integrations."
         ],
-        "navLabel": "Architecture"
+        "subsections": [
+          {
+            "heading": "Frontend and API boundary",
+            "paragraphs": [
+              "Feature modules and Angular services consume DTOs from the REST API. Mapping entities to DTOs keeps the public response shape separate from the persistence model and its relationships."
+            ]
+          },
+          {
+            "heading": "Supporting applications",
+            "paragraphs": [
+              "A care-organization app supplies location updates, demonstration advertising apps consume promotional events, and a separate queue-service implements an educational messaging alternative. Monitoring configuration exposes backend metrics."
+            ]
+          }
+        ]
       },
       {
-        "heading": "Real-Time Messaging & Access Boundaries",
+        "heading": "Accounts, Activation & Social Relationships",
+        "navLabel": "Accounts & feeds",
         "paragraphs": [
-          "A POST to /api/messages checks that the submitted sender ID belongs to the group, persists the message, maps it to a DTO and invokes WebSocket broadcast. The handshake validates a JWT and stores the user email. Membership records include join times for recent-history behavior.",
-          "The reviewed broadcast method sends to every open WebSocket session, not only group participants. In addition, checking a sender ID supplied in the request is not equivalent to binding that sender to the authenticated principal. Per-recipient delivery and server-side authorization of history/member operations are necessary follow-up work; this is not presented as private production messaging."
+          "Registration creates the account and sends an activation link by email. Authentication issues a JWT for subsequent requests, while role checks distinguish regular users and administrative operations. User services also manage profile changes, passwords and last-login timestamps.",
+          "Following a user creates a persisted relationship used to assemble a feed from followed accounts. The dedicated FollowService performs its duplicate check and insertion inside a SERIALIZABLE transaction, after checking the per-user rate limiter. This puts concurrency handling around the database change instead of relying on the browser to prevent repeated clicks."
         ],
-        "navLabel": "Real-time chat",
+        "subsections": [
+          {
+            "heading": "Username availability",
+            "paragraphs": [
+              "A normalized-username Bloom filter provides a fast probabilistic precheck. It loads a snapshot on startup or initializes from database usernames, guards access with a read/write lock and saves state on shutdown. A possible match needs database verification; the filter does not replace a uniqueness constraint."
+            ]
+          },
+          {
+            "heading": "Request controls",
+            "paragraphs": [
+              "The project includes controls for repeated login, commenting and following actions. The follow limiter tracks a per-user count and time window in memory, so that state belongs to the running backend instance."
+            ]
+          }
+        ],
+        "source": {
+          "label": "Transactional follows and request limiting",
+          "url": "https://github.com/bgdj11/bun-hub/blob/main/only-buns-be/src/main/java/com/example/onlybunsbe/service/FollowService.java"
+        }
+      },
+      {
+        "heading": "Posts, Images & Location-Based Discovery",
+        "navLabel": "Content & maps",
+        "paragraphs": [
+          "Creating a post accepts structured post data and an uploaded image. ImageService creates the image record, the mapper assembles the post entity, a new location is persisted when needed, and PostService saves the result. The response is mapped back to a DTO and the affected trend caches are invalidated.",
+          "Likes and comments have their own records and timestamps, which also support activity statistics. Post updates check ownership before changing the description. The social feed and public discovery views reuse the same content model rather than maintaining separate copies of posts.",
+          "For nearby discovery, the client sends a latitude, longitude and radius. The service computes Haversine distances and keeps posts within that radius; a second endpoint filters by the visible map bounds. Care locations received from the external organization app form another map layer. The current service filters loaded posts in memory, which makes the spatial logic explicit but leaves indexed database queries as a scaling improvement."
+        ],
+        "source": {
+          "label": "Post creation, mutations and geographic filtering",
+          "url": "https://github.com/bgdj11/bun-hub/blob/main/only-buns-be/src/main/java/com/example/onlybunsbe/service/PostService.java"
+        }
+      },
+      {
+        "heading": "Persisted Conversations with Live Delivery",
+        "navLabel": "Group chat",
+        "paragraphs": [
+          "A group has an administrator, membership records and messages. Creating a group transactionally saves both the group and its administrator membership. Membership stores a join timestamp, allowing history queries to distinguish recent messages before joining from messages received afterward.",
+          "Message submission enters through HTTP: the controller checks the submitted sender membership, saves the message, maps it to a DTO and triggers a WebSocket broadcast. The browser can therefore display new messages immediately while PostgreSQL retains the conversation history across reconnects.",
+          "The current broadcast reaches every open session. Binding the sender to the authenticated principal and scoping delivery and history to authorized members remain necessary improvements before treating these conversations as private."
+        ],
         "media": [
           {
             "id": "bunhub-chat",
             "src": "/media/projects/diagrams/bunhub-chat.svg",
+            "width": 1000,
+            "height": 650,
             "alt": "POST membership check and persistence followed by broadcast to all open WebSocket sessions",
             "placeholder": "POST membership check and persistence followed by broadcast to all open WebSocket sessions",
             "caption": "Actual message flow, including the broadcast limitation. It is not a diagram of an idealized secure implementation.",
@@ -1275,54 +1382,56 @@ const rawProjects: Project[] = [
           }
         ],
         "source": {
-          "label": "Message submission, membership check and broadcast",
-          "url": "https://github.com/bgdj11/bun-hub/blob/f73fccdc60c122f96beb7e9e161ee927677244e0/only-buns-be/src/main/java/com/example/onlybunsbe/controller/ChatController.java"
+          "label": "Message persistence and WebSocket delivery",
+          "url": "https://github.com/bgdj11/bun-hub/blob/main/only-buns-be/src/main/java/com/example/onlybunsbe/controller/ChatController.java"
         }
       },
       {
-        "heading": "Asynchronous Processing & Background Work",
+        "heading": "RabbitMQ Integrations & a Custom Queue Service",
+        "navLabel": "Messaging systems",
         "paragraphs": [
-          "RabbitMQ delivers rabbit_locations messages to a care-location listener, while a publisher sends promotional messages to demonstration advertising applications. These integrations are separate from the primary request/response path.",
-          "The custom queue stores named FIFO queues using ConcurrentHashMap and ConcurrentLinkedDeque; polling removes available messages without blocking. It is in-memory and has no durable broker semantics. A scheduled location poller demonstrates consuming that separate service.",
-          "Scheduled tasks also compress old images and notify inactive accounts. The daily image-maintenance task targets images older than 30 days. These are implemented background workflows, not measured latency improvements."
+          "RabbitMQ separates external integrations from the main application request. Care organizations publish location updates consumed by the backend. Promotional post messages go through a fanout exchange, so each subscribed advertising application receives its own copy of the event.",
+          "The repository also implements a standalone queue service. A ConcurrentHashMap stores named queues and each ConcurrentLinkedDeque supplies FIFO send/receive behavior: producers append at the tail, consumers poll from the head. HTTP endpoints expose creation, deletion, sending, polling and inspection.",
+          "The backend includes a scheduled client that polls the custom location queue every five seconds. This provides a second integration path for studying messaging mechanics. Its queues live in memory and polling removes messages, so the custom service has different persistence and delivery behavior from RabbitMQ."
         ],
-        "navLabel": "Async work",
         "source": {
-          "label": "Custom queue implementation",
-          "url": "https://github.com/bgdj11/bun-hub/blob/f73fccdc60c122f96beb7e9e161ee927677244e0/queue-service/src/main/java/com/queue_service/queue_service/customqueue/InMemoryMessageQueue.java"
+          "label": "Named FIFO queues and concurrent storage",
+          "url": "https://github.com/bgdj11/bun-hub/blob/main/queue-service/src/main/java/com/queue_service/queue_service/customqueue/InMemoryMessageQueue.java"
         }
       },
       {
-        "heading": "Transactions, Caching & Request Controls",
+        "heading": "Transactions, Cache Invalidation & Trend Queries",
+        "navLabel": "Data consistency",
         "paragraphs": [
-          "FollowService wraps duplicate checking and insertion in a SERIALIZABLE transaction, after a per-user rate-limit check. This addresses the check-then-insert race rather than relying on a client-side disabled button. Group creation also persists the group and admin membership transactionally.",
-          "TrendsService caches summaries, top posts and top likers; post, comment and like mutations invalidate those trend caches. Hibernate/Ehcache annotations cover selected entities. A normalized-username Bloom filter gives a probabilistic availability precheck, with a snapshot and database-backed initialization; a possible match still needs verification.",
-          "These mechanisms solve distinct problems: transactions protect data changes, cache invalidation refreshes derived views, and rate limits bound repeated actions. The implementation does not demonstrate production-grade security merely by including JWT authentication."
+          "Service-level transactions group related database changes, such as saving a new group together with its first membership. Read-only transactions support retrieval paths. DTO mapping defines what leaves those service boundaries, while selected entities use Hibernate/Ehcache caching.",
+          "TrendsService aggregates total posts, posts from the last thirty days, the five most-liked posts from the last week, the ten most-liked posts overall and recent top likers. Repository queries and bounded result pages calculate the rankings; named caches retain the summaries and lists.",
+          "Post, like and comment mutations invalidate the trend caches. That connection matters because a successful write must eventually appear in both the detail view and the derived rankings. These are process-local application/entity caches; they are not described as a distributed cache cluster."
         ],
-        "navLabel": "Consistency & caching",
         "source": {
-          "label": "Follow transactions and rate limiting",
-          "url": "https://github.com/bgdj11/bun-hub/blob/f73fccdc60c122f96beb7e9e161ee927677244e0/only-buns-be/src/main/java/com/example/onlybunsbe/service/FollowService.java"
+          "label": "Trend aggregation, caching and invalidation",
+          "url": "https://github.com/bgdj11/bun-hub/blob/main/only-buns-be/src/main/java/com/example/onlybunsbe/service/TrendsService.java"
         }
       },
       {
-        "heading": "Observability, Tests & Limitations",
+        "heading": "Background Maintenance & Observability",
+        "navLabel": "Jobs & monitoring",
         "paragraphs": [
-          "Micrometer registers an active_users gauge over recent authenticated activity; a scheduled cleanup removes inactive entries. A Prometheus endpoint and monitoring configuration support inspection. No recorded traffic, uptime or benchmark result is claimed.",
-          "The archived FollowServiceTest starts concurrent requests but finishes by reading rows without asserting the final invariant. It is a concurrency exercise, not proof that the race is resolved. Authentication tests and application-context tests are also present; none were rerun for this portfolio.",
-          "The next verification step is an asserted database concurrency test together with chat authorization tests and recipient-scoped delivery. The architecture demonstrates a broad academic systems project, while these limits keep the claims tied to what the source actually establishes."
+          "Scheduled services handle work outside an interactive request: deleting unactivated accounts, compressing older stored images and notifying inactive users with recent activity. The image task runs daily and selects images older than thirty days, keeping maintenance separate from uploading or reading a post.",
+          "Micrometer exposes an active_users gauge backed by recent authenticated activity. A scheduled cleanup expires inactive entries, and Prometheus/Grafana configuration provides a monitoring path. Application logs complement the metrics when following requests through services and integrations.",
+          "The repository includes authentication, application-context and concurrency exercises. In particular, the concurrent follow test needs a final invariant assertion before it can verify race handling. Further testing should cover that invariant together with recipient-scoped chat delivery and database behavior under concurrent updates."
         ],
-        "navLabel": "Verification",
         "source": {
-          "label": "Archived concurrency test and its assertion gap",
-          "url": "https://github.com/bgdj11/bun-hub/blob/f73fccdc60c122f96beb7e9e161ee927677244e0/only-buns-be/src/test/java/com/example/onlybunsbe/FollowServiceTest.java"
+          "label": "Active-user metric and activity tracking",
+          "url": "https://github.com/bgdj11/bun-hub/blob/main/only-buns-be/src/main/java/com/example/onlybunsbe/infrastructure/monitoring/ActiveUserTracker.java"
         }
       }
     ],
-    "contribution": "Academic team project. Individual module ownership is not assigned here pending confirmation.",
+    "contribution": "Academic team project at the University of Novi Sad.",
     "cardMedia": {
       "id": "bunhub-system",
       "src": "/media/projects/diagrams/bunhub-cover.svg",
+      "width": 1000,
+      "height": 600,
       "alt": "Angular, Spring application services, PostgreSQL, RabbitMQ and observability with actual connections",
       "placeholder": "Angular, Spring application services, PostgreSQL, RabbitMQ and observability with actual connections",
       "caption": "System architecture illustration. The custom in-memory queue is distinct from RabbitMQ.",
@@ -1331,11 +1440,12 @@ const rawProjects: Project[] = [
   },
   {
     "id": "space-shooter",
+    "cardSummary": "A C++/SFML game with a custom update loop, texture cache, sprite animator, AABB collisions and particle systems. Wave managers, projectiles and timed abilities share those systems.",
     "title": "Space Shooter",
     "category": "Games",
     "collection": "Graphics & Computer Vision",
     "featured": false,
-    "summary": "A C++/SFML arcade shooter with a custom game loop, sprite animations, collision handling, enemy waves and particle effects.",
+    "summary": "A C++ arcade shooter built directly on SFML. I implemented the game loop, entity and wave management, sprite-sheet animator, texture cache, collision handling, weapon timers and two particle systems, with SFML providing the window and rendering primitives.",
     "technologies": [
       "C++",
       "SFML",
@@ -1344,8 +1454,10 @@ const rawProjects: Project[] = [
     ],
     "media": {
       "id": "space-shooter-cover",
-      "src": "/media/projects/space-shooter/gameplay-poster.webp",
-      "kind": "image",
+      "src": "/media/projects/space-shooter/gameplay.gif",
+      "width": 1280,
+      "height": 720,
+      "kind": "gif",
       "alt": "Screenshot captured from the original Space Shooter game",
       "placeholder": "Space Shooter screenshot",
       "fit": "contain"
@@ -1359,29 +1471,96 @@ const rawProjects: Project[] = [
     ],
     "caseStudy": [
       {
-        "heading": "Game Loop & Entity Updates",
+        "heading": "Building the Game on SFML",
+        "navLabel": "Runtime architecture",
         "paragraphs": [
-          "SFML supplies the window, events, textures and drawing primitives. The C++ gameplay code implements a hand-written event/update/draw loop, updates entities and weapon timers, and renders a fixed logical view that preserves the play area as the window changes.",
-          "Objects update and draw explicitly. Cached textures and sprite-sheet animation avoid duplicating image loading, while expired projectiles and effects are removed from their active collections."
+          "The application uses a hand-written event/update/draw loop. Window events handle closing and resizing; elapsed frame time is passed into the player, enemies, weapons, animation and effects. Rendering then draws the background, entities and active effects in a deliberate order.",
+          "GameObject supplies shared state and behavior for game entities. Player and enemy classes own their projectiles and effects, while EnemyManager controls which wave is active. The design uses explicit C++ classes and collections, with custom code connecting movement, damage, animation and lifetime."
         ],
-        "navLabel": "Game loop",
+        "table": {
+          "caption": "Responsibilities implemented above the SFML primitives.",
+          "columns": [
+            "System",
+            "Responsibility"
+          ],
+          "rows": [
+            [
+              "Main loop",
+              "Events, elapsed time, collision dispatch and rendering order"
+            ],
+            [
+              "GameObject / Player / enemies",
+              "Entity state, movement, health and per-object updates"
+            ],
+            [
+              "SpriteManager / Animator",
+              "Texture reuse and sprite-sheet frame selection"
+            ],
+            [
+              "Collider",
+              "Axis-aligned bounding-box overlap"
+            ],
+            [
+              "EnemyManager",
+              "Wave transitions, enemy collections and asteroid spawning"
+            ],
+            [
+              "ParticleSystem / BigParticleSystem",
+              "Point trails and expanding impact/explosion effects"
+            ]
+          ]
+        },
         "source": {
-          "label": "Game loop and rendering source",
-          "url": "https://github.com/bgdj11/space-shooter/blob/066265014d20f28104ee271a4e8f0d12f05cbc56/SpaceShooter/Main.cpp"
+          "label": "Game loop and collision dispatch",
+          "url": "https://github.com/bgdj11/space-shooter/blob/main/SpaceShooter/Main.cpp"
         }
       },
       {
-        "heading": "Gameplay",
+        "heading": "Time, Input & Entity Lifetime",
+        "navLabel": "Updates & lifetime",
         "paragraphs": [
-          "Axis-aligned rectangle intersections connect projectiles, enemies and the player. Bullets, a laser, rockets and a timed shield have different durations and cooldowns; wave logic introduces regular enemies, bosses and asteroids.",
-          "Sprite animation and particles expose impacts and destruction visually. Both recordings on this page are original game captures, not a browser recreation."
+          "Movement multiplies velocity by delta time. Weapon and shield timers advance in seconds, letting an ability distinguish when it may start, how long it remains active and when it can be used again. Player movement is constrained to the current view, and a resize handler maintains the square play-area aspect ratio using viewport margins.",
+          "Projectiles, enemies and explosions have active/status flags. A hit or an expired lifetime marks an object inactive; owning collections remove inactive entries during their update cycle. Shared pointers manage the lifetime of dynamically created enemies, projectiles and effects across the game systems."
         ],
-        "navLabel": "Gameplay",
+        "source": {
+          "label": "Player update, input and ability timers",
+          "url": "https://github.com/bgdj11/space-shooter/blob/main/SpaceShooter/Player.cpp"
+        }
+      },
+      {
+        "heading": "Collisions, Weapons & Wave Control",
+        "navLabel": "Combat systems",
+        "paragraphs": [
+          "Collider compares the separation of two rectangle centers with their combined half-widths and half-heights. Overlap on both axes produces a hit. The collision dispatcher then applies damage, changes projectile or enemy status and spawns the appropriate impact effect.",
+          "Bullets use moving projectile entities, the laser maintains an active beam collider, and the rocket has its own motion and effect logic. Shield activation changes the player state and animation for its active interval. These mechanics share collision and timing code but keep their distinct behavior in separate classes.",
+          "EnemyManager progresses through an introductory formation, a wave containing a boss, and an asteroid stage. Enemy subclasses define movement and firing behavior; the manager handles spawning, updating, removal and transitions as each stage completes."
+        ],
+        "equations": [
+          {
+            "tex": "|x_a-x_b|<\\frac{w_a+w_b}{2}\\quad\\land\\quad|y_a-y_b|<\\frac{h_a+h_b}{2}",
+            "explanation": "The AABB test used by Collider is inexpensive and easy to share across weapons and enemies. Its rectangular approximation can include transparent corners of a sprite."
+          }
+        ],
+        "source": {
+          "label": "Wave progression and enemy management",
+          "url": "https://github.com/bgdj11/space-shooter/blob/main/SpaceShooter/EnemyManager.cpp"
+        }
+      },
+      {
+        "heading": "Sprite Animation & Custom Particle Effects",
+        "navLabel": "Animation & particles",
+        "paragraphs": [
+          "SpriteManager keeps loaded textures available for reuse. Animator divides a texture into rows and columns, accumulates delta time, advances the frame after a configurable interval and updates the texture rectangle. Selecting a row lets an entity switch visual state, such as the player shield.",
+          "ParticleSystem stores point particles with position, velocity, color and remaining lifetime, rebuilding an SFML vertex array for drawing. BigParticleSystem gives explosion particles their own size and shrink rate, draws them as outlined circles, and disperses them with randomized velocities.",
+          "Impact and destruction events configure those same primitives with different particle counts, colors, sizes and speeds. A boss explosion layers two bursts, while a projectile impact uses a much smaller burst. The original captures below show these systems working together."
+        ],
         "media": [
           {
             "id": "space-shooter-gameplay",
-            "src": "/media/projects/space-shooter/gameplay.webp",
-            "poster": "/media/projects/space-shooter/gameplay-poster.webp",
+            "src": "/media/projects/space-shooter/gameplay.gif",
+            "width": 900,
+            "height": 506,
+            "poster": "/media/projects/space-shooter/gameplay.gif",
             "kind": "gif",
             "alt": "Original Space Shooter gameplay with waves and weapon effects",
             "placeholder": "Original Space Shooter gameplay with waves and weapon effects",
@@ -1390,7 +1569,9 @@ const rawProjects: Project[] = [
           },
           {
             "id": "space-shooter-combat",
-            "src": "/media/projects/space-shooter/combat.webp",
+            "src": "/media/projects/space-shooter/combat.gif",
+            "width": 900,
+            "height": 506,
             "poster": "/media/projects/space-shooter/combat-poster.webp",
             "kind": "gif",
             "alt": "Space Shooter combat recording showing projectiles and effects",
@@ -1400,23 +1581,17 @@ const rawProjects: Project[] = [
           }
         ],
         "source": {
-          "label": "Player controls and abilities",
-          "url": "https://github.com/bgdj11/space-shooter/blob/066265014d20f28104ee271a4e8f0d12f05cbc56/SpaceShooter/Player.cpp"
+          "label": "Explosion particles, motion and size decay",
+          "url": "https://github.com/bgdj11/space-shooter/blob/main/SpaceShooter/BigParticleSystem.cpp"
         }
-      },
-      {
-        "heading": "Scope & Implementation Limits",
-        "paragraphs": [
-          "This is a compact desktop game systems project, not a flagship research result. Bounding-box collisions trade precision for simplicity, and the entity loop is tailored to this game rather than a reusable engine.",
-          "Controls: Left/J and Right/L move; Z/Y fires, C uses the laser, X launches a rocket and A activates the shield. The repository contains the Visual Studio project; no browser build or measured frame-rate benchmark is claimed."
-        ],
-        "navLabel": "Scope"
       }
     ],
     "cardMedia": {
       "id": "space-shooter-cover",
-      "src": "/media/projects/space-shooter/gameplay-poster.webp",
-      "kind": "image",
+      "src": "/media/projects/space-shooter/gameplay.gif",
+      "width": 1280,
+      "height": 720,
+      "kind": "gif",
       "alt": "Screenshot captured from the original Space Shooter game",
       "placeholder": "Space Shooter screenshot",
       "fit": "contain"
@@ -1433,4 +1608,4 @@ function withDeploymentBase<T>(value: T): T {
   return value
 }
 
-export const projects: Project[] = [...rawProjects, animationLab].map(withDeploymentBase)
+export const projects: Project[] = rawProjects.map(withDeploymentBase)

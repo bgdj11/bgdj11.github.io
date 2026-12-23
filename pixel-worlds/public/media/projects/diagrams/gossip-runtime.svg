@@ -1,1 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" role="img"><title>Asynchronous peer state exchange</title><desc>No central round barrier; each peer aggregates the models it currently knows</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#92c5dc"/></marker></defs><rect width="1000" height="650" fill="#0b151d"/><g font-family="Arial,Helvetica,sans-serif"><text x="32" y="45" fill="#e7eee9" font-size="30">Asynchronous peer state exchange</text><text x="32" y="80" fill="#b6c8cd" font-size="20">No central round barrier; each peer aggregates the models it currently knows</text><rect x="330" y="135" width="340" height="120" rx="6" fill="#172831" stroke="#aacba4" stroke-width="2"/><text x="350" y="169" fill="#aacba4" font-size="23">Peer A</text><text x="350" y="202" fill="#e7eee9" font-size="20">Local training + LWWMap</text><text x="350" y="230" fill="#e7eee9" font-size="20">Model keyed by peer ID</text><rect x="32" y="360" width="350" height="120" rx="6" fill="#172831" stroke="#aacba4" stroke-width="2"/><text x="52" y="394" fill="#aacba4" font-size="23">Peer B</text><text x="52" y="427" fill="#e7eee9" font-size="20">Local training + LWWMap</text><text x="52" y="455" fill="#e7eee9" font-size="20">SQLite snapshot</text><rect x="618" y="360" width="350" height="120" rx="6" fill="#172831" stroke="#aacba4" stroke-width="2"/><text x="638" y="394" fill="#aacba4" font-size="23">Peer C</text><text x="638" y="427" fill="#e7eee9" font-size="20">Local training + LWWMap</text><text x="638" y="455" fill="#e7eee9" font-size="20">SQLite snapshot</text><path d="M395 255L260 353" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-start="url(#arrow)" marker-end="url(#arrow)"/><path d="M738 360L605 262" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-start="url(#arrow)" marker-end="url(#arrow)"/><path d="M382 420H611" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-start="url(#arrow)" marker-end="url(#arrow)"/><text x="402" y="407" fill="#dec68b" font-size="21">State merge</text><text x="32" y="535" fill="#92c5dc" font-size="21">Bootstrap: seed endpoints → join messages → peer information in gossip</text><text x="32" y="576" fill="#b6c8cd" font-size="20">LWWMap: Lamport time + replica ID resolve writes; tombstones retain deletes.</text><text x="32" y="613" fill="#b6c8cd" font-size="20">PNCounter merges replicated counters. An optional reporter observes; it does not lead.</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" role="img">
+<title>A peer’s local view</title>
+<desc>Three peers trade model-state replicas and compute a sample-weighted aggregate locally.</desc>
+<defs>
+<marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto-start-reverse">
+<path d="M0 0L10 5L0 10Z" fill="#bdcde3"/>
+</marker>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+<circle cx="1" cy="1" r="1" fill="#27394e"/>
+</pattern>
+</defs>
+<rect width="100%" height="100%" fill="#0c1523"/>
+<rect width="100%" height="100%" fill="url(#grid)"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="44" y="67" fill="#eaf2ff" font-size="40" font-weight="650" text-anchor="start">Training without a round barrier</text>
+<text x="46" y="108" fill="#b2c6df" font-size="22" font-weight="450" text-anchor="start">Peers may see different versions between exchanges.</text>
+<path d="M44 137H956" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M155 359L259 230" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+<path d="M327 231L425 360" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+<path d="M400 417H188" stroke="#67ddc2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+<circle cx="143" cy="410" r="44" fill="#122135" stroke="#67ddc2" stroke-width="4"/>
+<text x="143" y="418" fill="#eaf2ff" font-size="24" font-weight="650" text-anchor="middle">A</text>
+<circle cx="292" cy="200" r="44" fill="#122135" stroke="#67ddc2" stroke-width="4"/>
+<text x="292" y="208" fill="#eaf2ff" font-size="24" font-weight="650" text-anchor="middle">B</text>
+<circle cx="450" cy="409" r="44" fill="#122135" stroke="#67ddc2" stroke-width="4"/>
+<text x="450" y="417" fill="#eaf2ff" font-size="24" font-weight="650" text-anchor="middle">C</text>
+<rect x="558" y="180" width="395" height="322" rx="14" fill="#121f34" stroke="#334965" stroke-width="2"/>
+<text x="588" y="232" fill="#67ddc2" font-size="32" font-weight="550" text-anchor="start">At each peer</text>
+<text x="588" y="293" fill="#eaf2ff" font-size="23" font-weight="550" text-anchor="start">1   Train on local examples</text>
+<text x="588" y="346" fill="#eaf2ff" font-size="23" font-weight="550" text-anchor="start">2   Publish local model state</text>
+<text x="588" y="399" fill="#eaf2ff" font-size="23" font-weight="550" text-anchor="start">3   Merge incoming replicas</text>
+<text x="588" y="452" fill="#eaf2ff" font-size="23" font-weight="550" text-anchor="start">4   Recompute local FedAvg</text>
+</g>
+</svg>

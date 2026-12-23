@@ -1,1 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" role="img"><title>BunHub system overview</title><desc>Full-stack application with asynchronous integrations</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#92c5dc"/></marker></defs><rect width="1000" height="600" fill="#0b151d"/><g font-family="Arial,Helvetica,sans-serif"><text x="32" y="45" fill="#e7eee9" font-size="30">BunHub system overview</text><text x="32" y="80" fill="#b6c8cd" font-size="20">Full-stack application with asynchronous integrations</text><rect x="32" y="155" width="260" height="130" rx="6" fill="#172831" stroke="#92c5dc" stroke-width="2"/><text x="52" y="189" fill="#92c5dc" font-size="23">Angular</text><text x="52" y="222" fill="#e7eee9" font-size="20">HTTP interface</text><text x="52" y="250" fill="#e7eee9" font-size="20">Real-time chat</text><rect x="370" y="155" width="260" height="130" rx="6" fill="#172831" stroke="#aacba4" stroke-width="2"/><text x="390" y="189" fill="#aacba4" font-size="23">Spring Boot</text><text x="390" y="222" fill="#e7eee9" font-size="20">Domain services</text><text x="390" y="250" fill="#e7eee9" font-size="20">JWT authentication</text><rect x="708" y="155" width="260" height="130" rx="6" fill="#172831" stroke="#dec68b" stroke-width="2"/><text x="728" y="189" fill="#dec68b" font-size="23">PostgreSQL</text><text x="728" y="222" fill="#e7eee9" font-size="20">Application state</text><text x="728" y="250" fill="#e7eee9" font-size="20">Messages + members</text><path d="M292 220H364" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><path d="M630 220H702" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><rect x="370" y="365" width="260" height="120" rx="6" fill="#172831" stroke="#dec68b" stroke-width="2"/><text x="390" y="399" fill="#dec68b" font-size="23">RabbitMQ</text><text x="390" y="432" fill="#e7eee9" font-size="20">Care locations</text><text x="390" y="460" fill="#e7eee9" font-size="20">Promotions</text><path d="M500 285V358" fill="none" stroke="#92c5dc" stroke-width="2.5"  marker-end="url(#arrow)"/><text x="32" y="550" fill="#b6c8cd" font-size="24">Caching, transactions, background jobs and Micrometer instrumentation</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" role="img">
+<title>BunHub social feed and care map</title>
+<desc>Rabbit photo posts and a map of local rabbit-care locations.</desc>
+<defs>
+<marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto-start-reverse">
+<path d="M0 0L10 5L0 10Z" fill="#bdcde3"/>
+</marker>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+<circle cx="1" cy="1" r="1" fill="#27394e"/>
+</pattern>
+</defs>
+<rect width="100%" height="100%" fill="#0c1523"/>
+<rect width="100%" height="100%" fill="url(#grid)"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="75" y="90" width="410" height="418" rx="22" fill="#172435" stroke="#ffac94" stroke-width="2"/>
+<rect x="112" y="140" width="334" height="225" rx="12" fill="#24354a" stroke="#3b5267" stroke-width="2"/>
+<g transform="translate(277 270) scale(1.72)" fill="#ffac94">
+<ellipse cx="-18" cy="-36" rx="12" ry="40" transform="rotate(-14 -18 -36)"/>
+<ellipse cx="13" cy="-38" rx="12" ry="42" transform="rotate(11 13 -38)"/>
+<ellipse cy="4" rx="41" ry="34"/>
+<circle cx="13" cy="0" r="4" fill="#162136"/>
+<path d="M31 11l9 2-5 5Z" fill="#162136"/>
+</g>
+<path d="M115 412H349" stroke="#ffac94" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M115 448H275" stroke="#b2c6df" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="519" y="90" width="405" height="418" rx="22" fill="#1a3438" stroke="#67ddc2" stroke-width="2"/>
+<path d="M545 198L734 227L890 173M547 421L675 315L900 354M586 475L701 255L853 137" stroke="#47615d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M551 337L628 309L697 368L788 280L901 246" stroke="#6b9387" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<g transform="translate(645 253)">
+<path d="M0 29Q-28 1 -17 -17Q0 -38 17 -17Q28 1 0 29Z" fill="#ffd189"/>
+<circle cy="-7" r="7" fill="#193033"/>
+</g>
+<g transform="translate(799 322)">
+<path d="M0 29Q-28 1 -17 -17Q0 -38 17 -17Q28 1 0 29Z" fill="#67ddc2"/>
+<circle cy="-7" r="7" fill="#193033"/>
+</g>
+</g>
+</svg>

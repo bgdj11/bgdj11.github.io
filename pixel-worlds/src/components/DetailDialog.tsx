@@ -4,7 +4,6 @@ import { projects } from '../data/portfolio'
 import { FramedImage, ImageGallery } from './Media'
 import { ContentLinks } from './Contact'
 import { Icon } from './Icon'
-import { PixelHeadingText } from './PixelHeadingText'
 import { ProjectCaseStudy } from './ProjectCaseStudy'
 import { DesktopIcon } from './Desktop'
 import { hobbyPages } from '../data/hobbies'
@@ -17,44 +16,57 @@ function linkedProject() {
 
 export function useDetails() {
   const [entry, setEntry] = useState<DetailContent | null>(linkedProject)
-  const pushed = useRef(false)
+  const activeProject = useRef(entry && 'category' in entry ? entry as Project : null)
   const returnPoint = useRef<{ element: HTMLElement | null; y: number } | null>(null)
   useEffect(() => {
+    // A shared project URL needs a portfolio entry underneath it, too.
+    const initial = activeProject.current
+    if (initial && history.state?.portfolioProject !== initial.id) {
+      const original = location.href
+      const parent = new URL(original)
+      parent.searchParams.delete('project')
+      parent.hash = initial.featured ? 'research' : 'projects'
+      history.replaceState(history.state, '', parent)
+      history.pushState({ ...history.state, portfolioProject: initial.id }, '', original)
+    }
     let frame = 0
     const restore = () => {
+      cancelAnimationFrame(frame)
+      const previous = activeProject.current
       const project = linkedProject()
-      pushed.current = false; setEntry(project)
-      if (!project && returnPoint.current) {
+      activeProject.current = project
+      setEntry(project)
+      if (!previous || project) return
+      frame = requestAnimationFrame(() => {
         const point = returnPoint.current
-        // Let the browser finish hash/history restoration before returning to
-        // the exact invoking control, even when the URL named another section.
-        frame = requestAnimationFrame(() => {
+        if (point) {
           window.scrollTo({ top: point.y, behavior: 'instant' })
           point.element?.focus({ preventScroll: true })
-        })
-      }
+        } else {
+          const projectsWindow = document.getElementById(previous.featured ? 'research' : 'projects')
+          projectsWindow?.scrollIntoView({ behavior: 'instant' })
+          projectsWindow?.focus({ preventScroll: true })
+        }
+      })
     }
     window.addEventListener('popstate', restore)
     return () => { cancelAnimationFrame(frame); window.removeEventListener('popstate', restore) }
   }, [])
   const open = useCallback((item: DetailContent) => {
-    if (projects.some(project => project === item)) {
+    const project = projects.find(candidate => candidate === item)
+    if (project) {
+      activeProject.current = project
       returnPoint.current = { element: document.activeElement instanceof HTMLElement ? document.activeElement : null, y: scrollY }
       const url = new URL(location.href)
-      url.searchParams.set('project', item.id)
-      url.hash = 'projects'
-      history.pushState({ ...history.state, portfolioProject: item.id }, '', url)
-      pushed.current = true
+      url.searchParams.set('project', project.id)
+      url.hash = project.featured ? 'research' : 'projects'
+      history.pushState({ ...history.state, portfolioProject: project.id }, '', url)
     }
     setEntry(item)
   }, [])
   const close = useCallback(() => {
-    if (pushed.current) { pushed.current = false; history.back(); return }
-    else {
-      const url = new URL(location.href)
-      if (url.searchParams.has('project')) { url.searchParams.delete('project'); history.replaceState(history.state, '', url) }
-    }
-    setEntry(null)
+    if (activeProject.current) history.back()
+    else setEntry(null)
   }, [])
   return { entry, open, close }
 }
@@ -114,13 +126,13 @@ export function DetailDialog({ entry, onClose }: { entry: DetailContent | null; 
     if (event.target === event.currentTarget && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) onClose()
   }}>
     {entry && <>
-      <div className="dialog-toolbar"><DesktopIcon name={project ? 'folder' : educationEntry ? 'books' : experienceProfile ? 'terminal' : 'joystick'} /><span className="dialog-filename">{entry.title}</span><button className="dialog-close" onClick={onClose} aria-label="Close details"><Icon name="close" /></button></div>
+      <div className="dialog-toolbar"><DesktopIcon name={project ? 'folder' : educationEntry ? 'books' : experienceProfile ? 'terminal' : 'joystick'} /><span className="dialog-filename">{entry.title}</span><button className="dialog-close" onClick={onClose} aria-label="Close details"><span className="control-close" aria-hidden="true" /></button></div>
       <div className="dialog-inner" key={entry.id}>
         {hobbyPage ? <HobbyDetail entry={entry} page={hobbyPage} /> : project?.caseStudy ? <ProjectCaseStudy project={project} /> : <>
         {educationEntry ? <header className="education-dialog-header">
           {entry.media.src && <FramedImage media={entry.media} />}
           <div className="education-dialog-identity">
-            <h2 id="dialog-heading"><PixelHeadingText>{entry.title}</PixelHeadingText></h2>
+            <h2 id="dialog-heading">{entry.title}</h2>
             {entry.subtitle && <p className="education-dialog-university">{entry.subtitle}</p>}
           </div>
           {educationProfile && <div className="education-dialog-degree">
@@ -138,7 +150,7 @@ export function DetailDialog({ entry, onClose }: { entry: DetailContent | null; 
         </header> : <>
           <div className={entry.media.presentation === 'logo' ? 'detail-institution-heading' : undefined}>
             {entry.media.presentation === 'logo' && entry.media.src && <FramedImage media={entry.media} />}
-            <div><h2 id="dialog-heading"><PixelHeadingText>{'role' in entry ? String(entry.role) : entry.title}</PixelHeadingText></h2>{'role' in entry && <p className="experience-company">{entry.title}</p>}</div>
+            <div><h2 id="dialog-heading">{'role' in entry ? String(entry.role) : entry.title}</h2>{'role' in entry && <p className="experience-company">{entry.title}</p>}</div>
           </div>
           {entry.subtitle && <p>{entry.subtitle}</p>}
         </>}
@@ -160,7 +172,7 @@ export function DetailDialog({ entry, onClose }: { entry: DetailContent | null; 
               </article>
               {polytechniqueEntry.involvement?.map(item => <article key={item.title}>
                 <h4><svg className="ambassador-icon" viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges"><path fill="currentColor" d="M2 1h12v2h2v8h-2v2H8l-4 3v-3H2v-2H0V3h2V1zm0 2v8h4v2l2-2h6V3H2zM4 6h2v2H4zm3 0h2v2H7zm3 0h2v2h-2z" /></svg>{item.title}</h4>
-                <p>{item.description}</p>
+                {item.description && <p>{item.description}</p>}
               </article>)}
             </div>
           </section>
@@ -170,7 +182,7 @@ export function DetailDialog({ entry, onClose }: { entry: DetailContent | null; 
         <ContentLinks links={entry.links} />
         </>}
       </div>
-      <div className="dialog-scroll-cue"><button className="dialog-scroll-hint" data-visible={moreBelow} tabIndex={moreBelow ? 0 : -1} aria-hidden={!moreBelow} onClick={() => ref.current?.scrollBy({ top: ref.current.clientHeight * .7, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}>Scroll down for more <Icon name="down" /></button></div>
+      {!project && <div className="dialog-scroll-cue"><button className="dialog-scroll-hint" data-visible={moreBelow} tabIndex={moreBelow ? 0 : -1} aria-hidden={!moreBelow} onClick={() => ref.current?.scrollBy({ top: ref.current.clientHeight * .7, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}>Scroll down for more <Icon name="down" /></button></div>}
     </>}
   </dialog>
 }

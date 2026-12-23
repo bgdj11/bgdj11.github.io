@@ -5,21 +5,21 @@ import videoGamesImage from '../assets/profile/gaming.png'
 import fishingImage from '../assets/profile/fishing.png'
 import comtradeLogo from '../assets/profile/comtrade.png'
 import petnicaLogo from '../assets/profile/petnica.jpg'
-import zmajPortrait from '../assets/profile/Jovan_Jovanović_Zmaj.jpg'
 import { comtradeDetails } from './comtrade'
 import { publicAsset } from './assets'
 export { projects } from './projects'
 export { publicAsset } from './assets'
 
-export type SectionId = 'home' | 'education' | 'experience' | 'projects' | 'beyond-code' | 'contact'
+export type SectionId = 'home' | 'research' | 'education' | 'experience' | 'projects' | 'beyond-code' | 'contact'
 export type World = 'universe' | 'sky' | 'mountains' | 'botanical' | 'underwater'
 // Retained for original, unmounted artwork.
 export type ProjectArt = 'reasoning' | 'terrain' | 'network' | 'botanical' | 'orbit' | 'vision' | 'shader'
 
-// All six chapters share the existing continuous space renderer.
+// All chapters share the existing continuous space renderer.
 // Labels, copy and theme mapping are independent of layout.
 export const chapters: { id: SectionId; label: string; world: World; title: string; number: string; description?: string }[] = [
   { id: 'home', label: 'Home', world: 'universe', title: "Hey, I'm Bogdan.", number: '01' },
+  { id: 'research', label: 'Research', world: 'universe', title: 'Research Projects', number: 'R' },
   { id: 'education', label: 'Education', world: 'universe', title: 'Education', number: '02' },
   { id: 'experience', label: 'Experience', world: 'universe', title: 'Experience', number: '03' },
   { id: 'projects', label: 'Projects', world: 'universe', title: 'Projects', number: '04' },
@@ -65,7 +65,7 @@ export interface DetailContent {
   links?: ContentLink[]
   favorites?: Favorite[]
 }
-export interface Education extends DetailContent { dates?: string; cardDates?: string; degree: string; credential?: string; credits?: number; gpa?: string; status?: string; aboutProgram?: string[]; coursework?: DetailBlock[]; involvement?: { title: string; description: string }[] }
+export interface Education extends DetailContent { dates?: string; cardDates?: string; degree: string; credential?: string; credits?: number; gpa?: string; status?: string; aboutProgram?: string[]; coursework?: DetailBlock[]; involvement?: { title: string; description?: string }[] }
 export interface Experience extends DetailContent { dates?: string; cardDates?: string; role: string; highlights?: string[]; technologies?: string[] }
 export type ProjectCategory = 'Graphics' | 'Vision' | 'AI' | 'Games' | 'Other'
 export type ProjectCollection = 'Graphics & Computer Vision' | 'AI & Other Projects'
@@ -79,6 +79,11 @@ export interface ProjectChart {
   note: string
 }
 export interface ProjectSection extends DetailBlock {
+  sceneGraphExample?: boolean
+  variants?: ProjectSection[]
+  gallery?: { slides: { label: string; image: MediaAsset }[] }
+  equations?: { tex: string; explanation: string }[]
+  layout?: 'alongside' | 'wide' | 'triptych' | 'terrain' | 'pipeline' | 'sequence' | 'collage'
   comparison?: { label: string; media: MediaAsset }[]
   navLabel?: string
   code?: string
@@ -87,10 +92,12 @@ export interface ProjectSection extends DetailBlock {
   chart?: ProjectChart
   source?: ContentLink
 }
-export interface ProjectDocument { title: string; description: string; url: string; preview: string; format: string; slides?: boolean; original?: string }
+export interface ProjectDocument { title: string; description: string; url: string; preview: string; format: string; slides?: boolean; original?: string; actionLabel?: string }
 export interface Project extends DetailContent {
   coursework?: boolean
   cardMedia?: MediaAsset
+  cardSummary?: string
+  previews?: MediaAsset[]
   category: ProjectCategory
   featured: boolean // Array order sets editorial order.
   year?: string
@@ -136,15 +143,15 @@ export const education: Education[] = [
       { heading: 'About the Program', paragraphs: ["I am currently pursuing a Master's degree in Visual and Creative Artificial Intelligence at École Polytechnique, focusing on the intersection of computer vision, computer graphics, and machine learning. The program combines visual content analysis and synthesis with modern AI techniques, including deep learning, generative models, and reinforcement learning."] },
       { heading: 'Computer Vision & Graphics', items: ['Image Analysis and Computer Vision', 'Digital Representations and Analysis of Shapes', 'Computer Animation', 'Image Synthesis'] },
       { heading: 'Artificial Intelligence & Machine Learning', items: ['Foundations of Machine Learning', 'Advanced Deep Learning', 'Multimodal Generative AI', 'Reinforcement Learning and Autonomous Agents'] },
-      { heading: 'Honors & Awards', items: ['École Polytechnique Foundation Excellence Scholarship'] },
+      { heading: 'Honors & Awards', items: ['École Polytechnique Foundation Excellence Scholarship: (2026–2028)', 'Dositeja Scholarship for Postgraduate Studies at Leading World Universities: Fund for Young Talents of the Republic of Serbia (2026–2028)'] },
     ],
-    involvement: [{ title: 'Unibuddy Student Ambassador', description: 'Representing École Polytechnique on Unibuddy, connecting with prospective students, answering questions, and sharing firsthand insights into the MSc&T program and student life in France.' }],
+    involvement: [{ title: 'Member of MOX', description: 'Member of MOX.' }, { title: 'Unibuddy Student Ambassador' }],
     gallery: [], links: [],
   },
   {
     id: 'bachelors', title: 'Faculty of Technical Sciences', subtitle: 'University of Novi Sad', credential: 'Bachelor of Science (BSc)', degree: 'Computing and Control Engineering', dates: 'October 2021 – July 2026', cardDates: 'Oct 2021 – Jul 2026', location: 'Novi Sad, Serbia', credits: 240, gpa: '9.55/10', status: 'Graduated',
     summary: 'Applied Computer Science – Intelligent Systems',
-    media: { id: 'ftn-logo', src: publicAsset('/media/education/ftn.jpg'), alt: 'Faculty of Technical Sciences, University of Novi Sad logo', placeholder: 'FTN', presentation: 'logo', shape: 'square', fit: 'cover' },
+    media: { id: 'ftn-logo', src: publicAsset('/media/education/ftn-emblem.webp'), alt: 'Faculty of Technical Sciences, University of Novi Sad logo', placeholder: 'FTN', presentation: 'logo', shape: 'square', fit: 'contain', width: 160, height: 160 },
     aboutProgram: [
       "I completed my Bachelor's degree in Computing and Control Engineering at the Faculty of Technical Sciences, University of Novi Sad, within the Applied Computer Science and Informatics module, focusing on intelligent systems.",
       "The program provided me with a broad foundation in computer science, covering algorithms, mathematics, software development, and computer systems. During my studies, I developed a particular interest in artificial intelligence, computer graphics, and knowledge-based systems. These interests eventually came together in my Bachelor's thesis on neuro-symbolic visual scene understanding, which also influenced my decision to pursue further studies in Visual and Creative AI.",
@@ -157,27 +164,17 @@ export const education: Education[] = [
     details: [
       { heading: 'Bachelor Thesis', subsections: [{ heading: 'Visual Scene Understanding Through Neuro-Symbolic Reasoning', items: ['Explored neuro-symbolic approaches to visual scene understanding and reasoning.', 'Combined scene representations with symbolic reasoning for answering questions about visual content.'] }], links: [] },
       { heading: 'Awards & Scholarships', items: [
-        'Dositeja Scholarship for Academic Excellence — Fund for Young Talents of the Republic of Serbia, 2025.',
-        'Don Walker Scholarship — Magna International, 2022–2025.',
-        'Student Scholarship — Ministry of Education, Republic of Serbia, 2022–2024.',
-        'Award for Excellence — Municipality of Odžaci, 2022–2025.',
+        'Dositeja Scholarship for Academic Excellence: Fund for Young Talents of the Republic of Serbia (2025)',
+        'Don Walker Scholarship: Magna International (2022–2025)',
+        'Student Scholarship: Ministry of Education, Republic of Serbia (2022–2024)',
+        'Award for Excellence: Municipality of Odžaci (2022–2025)',
       ] },
       { heading: 'Hackathons', subsections: [
         { heading: 'AI Nation Hackathon — Reputeo × Yandex (2025)', items: ['36-hour AI hackathon.', 'Developed CheckMate, a Chrome extension for real-time scam risk detection.', 'Led backend and AI development, implementing semantic search and risk analysis.'] },
         { heading: 'AIBG v4.0 Hackathon (2024)', items: ['24-hour competitive AI programming hackathon.', 'Developed an autonomous Python bot for the AlienWarz strategy game.', 'Implemented BFS pathfinding and heuristic decision-making for resource management and combat.'] },
       ] },
-      { heading: 'Student Activities', subsections: [{ heading: 'EESTEC LC Novi Sad — Member', items: ['Participated in student-led initiatives, technical events, and career fairs.', 'Contributed to the organization of KONTEH 2026 as part of the IT team.'] }] },
+      { heading: 'Student Activities', paragraphs: ['Member of EESTEC LC Novi Sad'] },
     ],
-    gallery: [], links: [],
-  },
-  {
-    id: 'gymnasium', title: 'Gymnasium “Jovan Jovanović Zmaj”', degree: 'High School Diploma', dates: 'Sep 2017–Jun 2021', location: 'Odžaci, Serbia', gpa: '5.0/5.0',
-    summary: 'Secondary education in Odžaci.',
-    media: { id: 'gymnasium-school', src: zmajPortrait, alt: 'Portrait of Jovan Jovanović Zmaj', placeholder: 'Jovan Jovanović Zmaj', presentation: 'logo', shape: 'square', fit: 'cover' },
-    details: [{ heading: 'High School Years', paragraphs: [
-      'I attended a general-program gymnasium, where I developed a broad academic foundation and an early interest in science. During high school, I participated in chemistry competitions and science fairs, organized chemistry demonstrations, and gave presentations on biology topics, including disease prevention.',
-      'Beyond academics, I was involved in volunteering and peer tutoring, while also actively playing basketball. These experiences helped me develop my curiosity for science, teamwork, and an interest in sharing knowledge with others.',
-    ] }],
     gallery: [], links: [],
   },
 ]
@@ -185,15 +182,15 @@ export const education: Education[] = [
 export const experience: Experience[] = [
   {
     id: 'comtrade', title: 'Comtrade System Integration', role: 'AI Engineer', dates: 'Jan 2026–Aug 2026', location: 'Belgrade, Serbia',
-    summary: 'Built an automated pipeline for processing PDF, Word, TXT and Markdown documents using format-specific text extraction, Docling and OCR. Also developed RAG systems and a no-code voice AI platform, with work on conversation analytics and multilingual speech models.',
+    summary: 'Built document-processing and RAG pipelines with Docling, OCR and hybrid retrieval. Developed a no-code voice AI platform, with a focus on conversation analytics, agent configuration and Serbian-language speech support.',
     media: { id: 'comtrade', src: comtradeLogo, alt: 'Comtrade logo', placeholder: 'Comtrade', presentation: 'logo', shape: 'square', fit: 'contain' },
     details: comtradeDetails,
-    highlights: ['Python', 'Docling', 'OCR', 'RAG', 'LLMs', 'Voice AI'],
+    highlights: ['Python', 'Docling', 'OCR', 'RAG', 'LiveKit', 'Azure'],
     technologies: ['Python', 'Docling', 'OCR', 'Azure', 'Docker', 'RAG', 'LLMs', 'Voice AI'], gallery: [], links: [],
   },
   {
     id: 'daze-solutions', title: 'Daze Solutions Limited', role: 'Data Science Intern', dates: 'December 2024 (4 weeks)', cardDates: 'December 2024', location: 'Remote',
-    summary: 'Worked on real estate data analysis and machine learning using Python. Built data preprocessing pipelines, explored property datasets, and applied clustering techniques to identify patterns and visualize insights.',
+    summary: 'Prepared and analyzed property data from PostgreSQL. Built Python workflows for cleaning and feature engineering, then used K-means and visualizations to compare groups of similar properties.',
     media: { id: 'daze-solutions', src: publicAsset('/media/experience/daze-initial.svg'), alt: 'Letter D placeholder for Daze Solutions Limited', placeholder: 'Daze Solutions Limited', presentation: 'logo', shape: 'square', fit: 'contain' },
     details: [
       { heading: 'About the Role', paragraphs: ['During my four-week internship at Daze Solutions Limited, I worked on a data science project focused on processing and analyzing real estate data. The experience gave me hands-on practice with Python-based data analysis, feature engineering, and applying machine learning techniques to real-world datasets.'] },
@@ -210,12 +207,12 @@ export const experience: Experience[] = [
         { heading: 'Data & Visualization', paragraphs: ['PostgreSQL, Matplotlib'] },
       ] },
     ],
-    highlights: ['Python', 'Pandas', 'NumPy', 'PostgreSQL', 'Scikit-learn', 'Matplotlib'],
+    highlights: ['Python', 'Pandas', 'PostgreSQL', 'Scikit-learn'],
     technologies: ['Python', 'Pandas', 'NumPy', 'PostgreSQL', 'Scikit-learn', 'Matplotlib'], gallery: [], links: [],
   },
   {
     id: 'petnica', title: 'Petnica Science Center', role: 'Research Intern', dates: 'April 2019 – September 2020', cardDates: 'Apr 2019 – Sep 2020', location: 'Petnica, Serbia',
-    summary: 'My first experience with scientific research, through intensive seminars in biology and chemistry. Conducted laboratory experiments, explored research methodologies, and learned to document and present scientific findings.',
+    summary: 'Participated in biology and chemistry research seminars, carrying out laboratory experiments and learning to design studies, document observations and present scientific findings.',
     media: { id: 'petnica', src: petnicaLogo, alt: 'Petnica Science Center logo', placeholder: 'Petnica Science Center', presentation: 'logo', shape: 'square', fit: 'contain' },
     details: [
       { heading: 'About the Experience', paragraphs: [
