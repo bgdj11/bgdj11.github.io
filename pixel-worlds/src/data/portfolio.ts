@@ -113,7 +113,7 @@ const photo = (id: string, placeholder: string, shape: MediaAsset['shape'] = 'la
 
 export const profile = {
   name: 'Bogdan Đukić', initials: 'BĐ', greeting: '',
-  introduction: "I'm currently pursuing an MScT in Visual and Creative Artificial Intelligence at École Polytechnique, with previous experience working as an AI engineer.",
+  introduction: "I'm currently pursuing an MScT in Visual Computing and Artificial Intelligence at École Polytechnique, with previous experience working as an AI engineer.",
   description: "My interests lie in computer vision, computer graphics, and creative AI. Lately, I've also been exploring game development with Godot and diving deeper into real-time graphics. I'm especially drawn to research and R&D at the intersection of AI, computer graphics, and interactive technologies, from the technology behind video games and animated films to new ways of creating and interacting with digital worlds.",
   portrait: { id: 'portrait', src: portraitImage, alt: 'Bogdan Đukić by the sea', placeholder: 'Bogdan Đukić', shape: 'portrait', fit: 'cover', position: '50% 30%', width: 3200, height: 4000 } satisfies MediaAsset,
   // Fill only with real destinations; missing links render as plain text.
@@ -136,11 +136,11 @@ export const profile = {
 // Sep 2028 is the planned end of the current degree, not a completed qualification.
 export const education: Education[] = [
   {
-    id: 'polytechnique', title: 'École Polytechnique', subtitle: 'Institut Polytechnique de Paris', credential: 'Master of Science & Technology (MSc&T)', degree: 'Visual and Creative Artificial Intelligence (ViCAI)', dates: 'September 2026 – Present (expected graduation: 2028)', cardDates: 'Sep 2026 – Present', location: 'Palaiseau, France', credits: 140,
+    id: 'polytechnique', title: 'École Polytechnique', subtitle: 'Institut Polytechnique de Paris', credential: 'Master of Science & Technology (MSc&T)', degree: 'Visual Computing and Artificial Intelligence (ViCAI)', dates: 'September 2026 – Present (expected graduation: 2028)', cardDates: 'Sep 2026 – Present', location: 'Palaiseau, France', credits: 140,
     summary: '',
     media: { id: 'polytechnique-logo', src: publicAsset('/media/education/ecole.svg'), alt: 'École Polytechnique logo', placeholder: 'École Polytechnique', presentation: 'logo', shape: 'square', fit: 'cover', width: 186, height: 263 },
     details: [
-      { heading: 'About the Program', paragraphs: ["I am currently pursuing a Master's degree in Visual and Creative Artificial Intelligence at École Polytechnique, focusing on the intersection of computer vision, computer graphics, and machine learning. The program combines visual content analysis and synthesis with modern AI techniques, including deep learning, generative models, and reinforcement learning."] },
+      { heading: 'About the Program', paragraphs: ["I am currently pursuing a Master's degree in Visual Computing and Artificial Intelligence at École Polytechnique, focusing on the intersection of computer vision, computer graphics, and machine learning. The program combines visual content analysis and synthesis with modern AI techniques, including deep learning, generative models, and reinforcement learning."] },
       { heading: 'Computer Vision & Graphics', items: ['Image Analysis and Computer Vision', 'Digital Representations and Analysis of Shapes', 'Computer Animation', 'Image Synthesis'] },
       { heading: 'Artificial Intelligence & Machine Learning', items: ['Foundations of Machine Learning', 'Advanced Deep Learning', 'Multimodal Generative AI', 'Reinforcement Learning and Autonomous Agents'] },
       { heading: 'Honors & Awards', items: ['École Polytechnique Foundation Excellence Scholarship: (2026–2028)', 'Dositeja Scholarship for Postgraduate Studies at Leading World Universities: Fund for Young Talents of the Republic of Serbia (2026–2028)'] },
@@ -154,7 +154,7 @@ export const education: Education[] = [
     media: { id: 'ftn-logo', src: publicAsset('/media/education/ftn-emblem.webp'), alt: 'Faculty of Technical Sciences, University of Novi Sad logo', placeholder: 'FTN', presentation: 'logo', shape: 'square', fit: 'contain', width: 160, height: 160 },
     aboutProgram: [
       "I completed my Bachelor's degree in Computing and Control Engineering at the Faculty of Technical Sciences, University of Novi Sad, within the Applied Computer Science and Informatics module, focusing on intelligent systems.",
-      "The program provided me with a broad foundation in computer science, covering algorithms, mathematics, software development, and computer systems. During my studies, I developed a particular interest in artificial intelligence, computer graphics, and knowledge-based systems. These interests eventually came together in my Bachelor's thesis on neuro-symbolic visual scene understanding, which also influenced my decision to pursue further studies in Visual and Creative AI.",
+      "The program provided me with a broad foundation in computer science, covering algorithms, mathematics, software development, and computer systems. During my studies, I developed a particular interest in artificial intelligence, computer graphics, and knowledge-based systems. These interests eventually came together in my Bachelor's thesis on neuro-symbolic visual scene understanding, which also influenced my decision to pursue further studies in Visual Computing and Artificial Intelligence.",
     ],
     coursework: [
       { heading: 'Artificial Intelligence, Graphics & Interaction', items: ['Computational Intelligence Fundamentals', 'Knowledge Based Systems', 'Soft Computing', 'Computer Graphics', 'Human-Computer Interaction'] },
